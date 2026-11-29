@@ -1,4 +1,5 @@
-# Mihomo Sub-Store 远程模板；节点由 Sub-Store 注入。使用说明见 README。
+# Mihomo Sub-Store 远程模板（含 6 个常用地区组 + 4 个场景应用组）；节点由 Sub-Store 注入。
+# 如需极简三组版本，可使用同目录的 mihomo-lite.yaml；使用说明见 README。
 
 
 # 1. 全局参数 Global Settings
@@ -113,19 +114,9 @@ dns:
     - https://doh.pub/dns-query
   direct-nameserver-follow-policy: false     # 直连 DNS 不受 nameserver-policy 影响，避免两套策略互相覆盖
 
-  nameserver:                                # 国外兜底 未命中的域名走海外 DoH 并强制从 Proxy 出境
+  nameserver:                                # 国外兜底 未命中的域名走海外 DoH 并强制从 Proxy 出境（本身经代理防污染，无需重复配 fallback）
     - https://1.1.1.1/dns-query#Proxy
     - https://8.8.8.8/dns-query#Proxy
-
-  # ── DNS Fallback 防污染 ──
-  fallback:                                  # 备用 DNS，当 nameserver 返回污染结果时自动切换
-    - https://1.1.1.1/dns-query#Proxy
-    - https://8.8.8.8/dns-query#Proxy
-  fallback-filter:                           # fallback 触发条件
-    geoip: true                              # 启用 GeoIP 过滤
-    geoip-code: CN                           # 当 nameserver 返回非中国 IP 时使用 fallback
-    ipcidr:                                  # 当返回这些污染 IP 段时使用 fallback
-      - 240.0.0.0/4                          # 保留地址段，常被用于 DNS 污染
 
   # ── DNS 分流 ──
   nameserver-policy:
@@ -160,11 +151,23 @@ dns:
 # ── 策略组 ──
 proxy-groups:
 
-  # ── Proxy ──
-  - {name: Proxy,       type: select, proxies: [Auto], include-all: true, filter: &FilterAll '(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*$', icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"}  # 全部节点手动选择
+  # ── 通用主策略 ──
+  - {name: Proxy,       type: select, proxies: [Auto, 🇭🇰 香港, 🇯🇵 日本, 🇰🇷 韩国, 🇸🇬 新加坡, 🇺🇸 美国, 🇹🇼 台湾], include-all: true, exclude-filter: &FilterInfo '(?i)(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)', icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"}  # 主代理（自动测速 / 地区组 / 全部手动节点）
 
-  # ── Auto ──
-  - {name: Auto,        type: url-test, include-all: true, filter: *FilterAll, url: "https://www.gstatic.com/generate_204", interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"}  # 自动选择低延迟节点
+  # ── 场景应用组 ──
+  - {name: 🤖 AI,       type: select, proxies: [🇺🇸 美国, 🇯🇵 日本, 🇰🇷 韩国, 🇸🇬 新加坡, 🇹🇼 台湾, Proxy], icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png"}                   # AI 服务（默认避开香港防地区封锁）
+  - {name: 🎬 流媒体,    type: select, proxies: [🇸🇬 新加坡, 🇯🇵 日本, 🇰🇷 韩国, 🇺🇸 美国, 🇹🇼 台湾, 🇭🇰 香港, Proxy, DIRECT], icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png"}  # 流媒体 / TikTok / 巴哈姆特 / Emby
+  - {name: 🎮 游戏下载,  type: select, proxies: [Proxy, DIRECT, 🇭🇰 香港, 🇯🇵 日本, 🇰🇷 韩国, 🇸🇬 新加坡, 🇺🇸 美国], icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png"}             # 游戏平台与海外下载 CDN（下大文件可一键切 DIRECT）
+  - {name: 💰 金融风控,  type: select, proxies: [🇺🇸 美国, 🇸🇬 新加坡, 🇯🇵 日本, 🇰🇷 韩国, 🇹🇼 台湾, 🇭🇰 香港, Proxy], icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png"}   # PayPal / 交易所（固定选区，避免 Auto 频跳 IP 触发风控）
+
+  # ── 自动测速与地区组 ──
+  - {name: Auto,        type: url-test, include-all: true, exclude-filter: *FilterInfo, url: &TestURL "https://www.gstatic.com/generate_204", interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"}  # 全部节点自动测速
+  - {name: 🇭🇰 香港,     type: url-test, include-all: true, exclude-filter: *FilterInfo, filter: '(?i)(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z]))', url: *TestURL, interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"}
+  - {name: 🇯🇵 日本,     type: url-test, include-all: true, exclude-filter: *FilterInfo, filter: '(?i)(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z]))', url: *TestURL, interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"}
+  - {name: 🇰🇷 韩国,     type: url-test, include-all: true, exclude-filter: *FilterInfo, filter: '(?i)(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z]))', url: *TestURL, interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"}
+  - {name: 🇸🇬 新加坡,   type: url-test, include-all: true, exclude-filter: *FilterInfo, filter: '(?i)(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z]))', url: *TestURL, interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"}
+  - {name: 🇺🇸 美国,     type: url-test, include-all: true, exclude-filter: *FilterInfo, filter: '(?i)(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z]))', url: *TestURL, interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"}
+  - {name: 🇹🇼 台湾,     type: url-test, include-all: true, exclude-filter: *FilterInfo, filter: '(?i)(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z]))', url: *TestURL, interval: 300, tolerance: 50, icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"}
 
   # ── CN ──
   - {name: CN,          type: select, proxies: [DIRECT, Proxy, REJECT], icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png"}  # 默认国内直连
@@ -250,7 +253,7 @@ rules:
   # ══════════════════════════════════════════
   # 2.DIRECT / 私有网络
   # ══════════════════════════════════════════
-  - RULE-SET,Lan,DIRECT                                              # 局域网 / 私有网络
+  - RULE-SET,Lan,DIRECT,no-resolve                                   # 局域网 / 私有网络（Lan.list 含私有 IP 段，必须 no-resolve 避免域名请求提前解析）
   - RULE-SET,Direct,DIRECT                                           # 应直连的杂项
   - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve                             # RFC1918 A 类私网
   - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve                          # 运营商级 NAT
@@ -280,47 +283,52 @@ rules:
   - RULE-SET,OneDrive,CN                                             # OneDrive
   - RULE-SET,DownloadCDN_CN,CN                                       # 国内下载 CDN
   - RULE-SET,ChinaDomain,CN                                          # 中国域名
-  - RULE-SET,ChinaASN,CN,no-resolve                                  # 中国运营商 ASN
-  - RULE-SET,ChinaIP,CN,no-resolve                                   # 中国 IP
 
   # ══════════════════════════════════════════
-  # 5.Proxy
+  # 5.场景应用与海外代理
   # ══════════════════════════════════════════
-  - RULE-SET,AI,Proxy                                                # AI 综合
-  - RULE-SET,OpenAI,Proxy                                            # OpenAI
+  # ── AI ──
+  - RULE-SET,AI,🤖 AI                                                # AI 综合
+  - RULE-SET,OpenAI,🤖 AI                                            # OpenAI
+  # ── 流媒体 ──
+  - RULE-SET,YouTube,🎬 流媒体                                       # YouTube
+  - RULE-SET,Netflix,🎬 流媒体                                       # Netflix
+  - RULE-SET,Disney,🎬 流媒体                                        # Disney+
+  - RULE-SET,HBO,🎬 流媒体                                           # HBO Max
+  - RULE-SET,PrimeVideo,🎬 流媒体                                    # Prime Video
+  - RULE-SET,Emby,🎬 流媒体                                          # Emby
+  - RULE-SET,Spotify,🎬 流媒体                                       # Spotify
+  - RULE-SET,TikTok,🎬 流媒体                                        # TikTok
+  - RULE-SET,Bahamut,🎬 流媒体                                       # 巴哈姆特
+  # ── 游戏下载 ──
+  - RULE-SET,Steam,🎮 游戏下载                                       # Steam
+  - RULE-SET,Epic,🎮 游戏下载                                        # Epic Games
+  - RULE-SET,EA,🎮 游戏下载                                          # EA / Origin
+  - RULE-SET,Blizzard,🎮 游戏下载                                    # 暴雪
+  - RULE-SET,Nintendo,🎮 游戏下载                                    # Nintendo
+  - RULE-SET,Xbox,🎮 游戏下载                                        # Xbox
+  - RULE-SET,UBI,🎮 游戏下载                                         # Ubisoft / Uplay
+  - RULE-SET,Game,🎮 游戏下载                                        # 其他游戏平台
+  - RULE-SET,DownloadCDN_Global,🎮 游戏下载                          # 海外下载 CDN
+  # ── 金融风控 ──
+  - RULE-SET,Crypto,💰 金融风控                                      # 加密货币 / 交易所
+  - RULE-SET,TronLink,💰 金融风控                                    # TronLink 钱包
+  - RULE-SET,PayPal,💰 金融风控                                      # PayPal
+  # ── 通用代理 ──
   - RULE-SET,Telegram,Proxy                                          # Telegram
   - RULE-SET,Twitter,Proxy                                           # X / Twitter
   - RULE-SET,Facebook,Proxy                                          # Facebook / Meta
   - RULE-SET,Instagram,Proxy                                         # Instagram
-  - RULE-SET,TikTok,Proxy                                            # TikTok
   - RULE-SET,Reddit,Proxy                                            # Reddit
   - RULE-SET,Google,Proxy                                            # Google
   - RULE-SET,Github,Proxy                                            # GitHub
   - RULE-SET,Microsoft,Proxy                                         # Microsoft
-  - RULE-SET,YouTube,Proxy                                           # YouTube
-  - RULE-SET,Netflix,Proxy                                           # Netflix
-  - RULE-SET,Disney,Proxy                                            # Disney+
-  - RULE-SET,HBO,Proxy                                               # HBO Max
-  - RULE-SET,PrimeVideo,Proxy                                        # Prime Video
-  - RULE-SET,Emby,Proxy                                              # Emby
-  - RULE-SET,Spotify,Proxy                                           # Spotify
-  - RULE-SET,Bahamut,Proxy                                           # 巴哈姆特
-  - RULE-SET,Steam,Proxy                                             # Steam
-  - RULE-SET,Epic,Proxy                                              # Epic Games
-  - RULE-SET,EA,Proxy                                                # EA / Origin
-  - RULE-SET,Blizzard,Proxy                                          # 暴雪
-  - RULE-SET,Nintendo,Proxy                                          # Nintendo
-  - RULE-SET,Xbox,Proxy                                              # Xbox
-  - RULE-SET,UBI,Proxy                                               # Ubisoft / Uplay
-  - RULE-SET,Game,Proxy                                              # 其他游戏平台
-  - RULE-SET,Crypto,Proxy                                            # 加密货币 / 交易所
-  - RULE-SET,TronLink,Proxy                                          # TronLink 钱包
-  - RULE-SET,PayPal,Proxy                                            # PayPal
   - RULE-SET,Cloudflare,Proxy                                        # Cloudflare
-  - RULE-SET,DownloadCDN_Global,Proxy                                # 海外下载 CDN
   - RULE-SET,AppleServers,Proxy                                      # Apple 需代理的服务器
   - RULE-SET,ProxyAll,Proxy                                          # 代理兜底大列表
 
-  # ── 兜底 ──
+  # ── CN IP 兜底（所有域名规则未命中才解析一次做 IP 判定）──
+  - RULE-SET,ChinaASN,CN                                             # 中国运营商 ASN（补 ChinaIP 漏判）
+  - RULE-SET,ChinaIP,CN                                              # 中国 IP
   - GEOIP,CN,CN                                                      # 中国 IP 兜底
   - MATCH,Proxy                                                      # 未匹配流量

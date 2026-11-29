@@ -1,4 +1,5 @@
-# Egern 完整配置；订阅、策略组与模块说明见 README。
+# Egern 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / WiFi2 时均由隐藏 conditional 组走 DIRECT）。
+# 如需精简版请用同目录的 egern-lite.yaml；订阅、策略组与模块说明见 README。
 
 ---
 ipv6: false                                 # 关闭 IPv6 解析与出站，避免半开 IPv6 环境下大量连接超时
@@ -57,6 +58,13 @@ dns:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
   forward:                                  # 自上而下匹配，决定用哪一组 upstream 解析（不写这条时全部走 overseas）
+    - ssid:                                 # 连上透明代理路由器 Wi-Fi 时，将 DNS 交给路由器（与 Surge [SSID Setting] / Loon [Host] 对齐）
+        match: "YUQI"
+        value: "192.168.77.1"
+    # 第二个透明代理路由器模板，确认 SSID 与路由器 IP 后取消注释
+    # - ssid:
+    #     match: "WiFi2"
+    #     value: "10.0.0.2"
     - proxy_rule_set:
         match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Lan.yaml"
         value: domestic
@@ -114,12 +122,12 @@ policy_groups:
       filter: &FilterAll '(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*$'
       update_interval: 86400
 
-  # ── 场景 ──
-  # 连上透明代理路由器的 WiFi 时全直连（路由器已经翻墙），其他网络才交给 Proxy，避免双重代理。
-  # YUQI 是已配置的路由器 SSID，WiFi2 保留为可按需修改的模板。
+  # ── 场景（透明代理路由器 Wi-Fi 自动直连）──
+  # 连上透明代理路由器的 WiFi 时全直连（路由器上的 Mihomo 负责分流），其他网络走各自对应策略组，避免双重代理。
+  # YUQI 是已配置的路由器 SSID，WiFi2 保留为可按需修改的模板；4 个 场景-* 组隐藏不占首页。
   - conditional:
       name: 场景
-      rules:
+      rules: &SceneDirectRules
         - ssid:
             match: YUQI
             policy: DIRECT
@@ -129,18 +137,102 @@ policy_groups:
       default_policy: Proxy
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"
 
+  - conditional:
+      name: 场景-AI
+      rules: *SceneDirectRules
+      default_policy: 🤖 AI
+      hidden: true
+
+  - conditional:
+      name: 场景-流媒体
+      rules: *SceneDirectRules
+      default_policy: 🎬 流媒体
+      hidden: true
+
+  - conditional:
+      name: 场景-游戏下载
+      rules: *SceneDirectRules
+      default_policy: 🎮 游戏下载
+      hidden: true
+
+  - conditional:
+      name: 场景-金融风控
+      rules: *SceneDirectRules
+      default_policy: 💰 金融风控
+      hidden: true
+
   # ── Proxy ──
-  # Auto 必须紧邻订阅节点；静态项无法排在订阅节点之后，详见 README。
+  # Auto 与 6 个常用地区组在前，后面直接跟全部订阅节点；静态项无法排在订阅节点之后，详见 README。
   - select:
       name: Proxy
       policies:
         - Auto
+        - 🇭🇰 香港
+        - 🇯🇵 日本
+        - 🇰🇷 韩国
+        - 🇸🇬 新加坡
+        - 🇺🇸 美国
+        - 🇹🇼 台湾
       urls: *SubURL                       # 与 机场订阅 共用锚点，不用改两处
       filter: *FilterAll
       block_quic: true
       update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
 
+  # ── 场景应用组 ──
+  - select:
+      name: 🤖 AI
+      policies:
+        - 🇺🇸 美国
+        - 🇯🇵 日本
+        - 🇰🇷 韩国
+        - 🇸🇬 新加坡
+        - 🇹🇼 台湾
+        - Proxy
+      block_quic: true
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png"
+
+  - select:
+      name: 🎬 流媒体
+      policies:
+        - 🇸🇬 新加坡
+        - 🇯🇵 日本
+        - 🇰🇷 韩国
+        - 🇺🇸 美国
+        - 🇹🇼 台湾
+        - 🇭🇰 香港
+        - Proxy
+        - DIRECT
+      block_quic: true
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png"
+
+  - select:
+      name: 🎮 游戏下载
+      policies:
+        - Proxy
+        - DIRECT
+        - 🇭🇰 香港
+        - 🇯🇵 日本
+        - 🇰🇷 韩国
+        - 🇸🇬 新加坡
+        - 🇺🇸 美国
+      block_quic: true
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png"
+
+  - select:
+      name: 💰 金融风控
+      policies:
+        - 🇺🇸 美国
+        - 🇸🇬 新加坡
+        - 🇯🇵 日本
+        - 🇰🇷 韩国
+        - 🇹🇼 台湾
+        - 🇭🇰 香港
+        - Proxy
+      block_quic: true
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png"
+
+  # ── 自动测速与地区组（flatten 复用 机场订阅，已剔除信息节点且不重复拉取订阅）──
   - auto_test:
       name: Auto
       policies:
@@ -152,6 +244,78 @@ policy_groups:
       tolerance: 50                     # 延迟优于当前节点 50ms 以上才切换，避免来回跳
       timeout: 5                        # 单次测速超时（秒）
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"
+
+  - auto_test:
+      name: 🇭🇰 香港
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 300
+      tolerance: 50
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"
+
+  - auto_test:
+      name: 🇯🇵 日本
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 300
+      tolerance: 50
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"
+
+  - auto_test:
+      name: 🇰🇷 韩国
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 300
+      tolerance: 50
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"
+
+  - auto_test:
+      name: 🇸🇬 新加坡
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 300
+      tolerance: 50
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
+
+  - auto_test:
+      name: 🇺🇸 美国
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 300
+      tolerance: 50
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"
+
+  - auto_test:
+      name: 🇹🇼 台湾
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 300
+      tolerance: 50
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"
 
   # ── CN ──
   - select:
@@ -172,16 +336,16 @@ rules:
       policy: REJECT
 
   # ── REJECT ──
-  # 拦截策略与误杀排查说明见 README。
+  # 用 REJECT-DROP（静默丢弃不回 RST）与 mihomo 对齐；REJECT-NO-DROP 为禁止自动升级 DROP，勿混用。详见 README。
   - rule_set:
       name: Reject
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Reject.yaml"
-      policy: REJECT-NO-DROP
+      policy: REJECT-DROP
       update_interval: 86400
   - rule_set:
       name: Ads_AWAvenue
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Ads_AWAvenue.yaml"
-      policy: REJECT-NO-DROP
+      policy: REJECT-DROP
       update_interval: 86400
 
   # ── DIRECT ──
@@ -189,6 +353,7 @@ rules:
       name: Lan
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Lan.yaml"
       policy: DIRECT
+      no_resolve: true                  # Lan.yaml 内含私有 IP 段，跳过 DNS 解析避免每个域名请求在此提前解析
       update_interval: 86400
   - rule_set:
       name: Direct
@@ -234,28 +399,128 @@ rules:
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/ChinaDomain.yaml"
       policy: CN
       update_interval: 86400
-  - rule_set:
-      name: ChinaASN                    # 依赖上面 asn_db_url 的 ASN 库，库拉不下来时这条规则静默不生效
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/ChinaASN.yaml"
-      policy: CN
-      update_interval: 86400
-  - rule_set:
-      name: ChinaIP
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/ChinaIP.yaml"
-      policy: CN
-      update_interval: 86400
 
-  # ── Proxy ──
+  # ── 场景应用与海外代理（连上 YUQI / WiFi2 时均由 场景-* / 场景 走 DIRECT）──
+  # ── AI ──
   - rule_set:
       name: AI
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/AI.yaml"
-      policy: 场景
+      policy: 场景-AI
       update_interval: 86400
   - rule_set:
       name: OpenAI
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/OpenAI.yaml"
-      policy: 场景
+      policy: 场景-AI
       update_interval: 86400
+  # ── 流媒体 ──
+  - rule_set:
+      name: YouTube
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/YouTube.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: Netflix
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Netflix.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: Disney
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Disney.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: HBO
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/HBO.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: PrimeVideo
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/PrimeVideo.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: Emby
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Emby.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: Spotify
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Spotify.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: TikTok
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/TikTok.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  - rule_set:
+      name: Bahamut
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Bahamut.yaml"
+      policy: 场景-流媒体
+      update_interval: 86400
+  # ── 游戏下载 ──
+  - rule_set:
+      name: Steam
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Steam.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: Epic
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Epic.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: EA
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/EA.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: Blizzard
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Blizzard.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: Nintendo
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Nintendo.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: Xbox
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Xbox.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: UBI
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/UBI.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: Game
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Game.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  - rule_set:
+      name: DownloadCDN_Global
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/DownloadCDN_Global.yaml"
+      policy: 场景-游戏下载
+      update_interval: 86400
+  # ── 金融风控 ──
+  - rule_set:
+      name: Crypto
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Crypto.yaml"
+      policy: 场景-金融风控
+      update_interval: 86400
+  - rule_set:
+      name: TronLink
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/TronLink.yaml"
+      policy: 场景-金融风控
+      update_interval: 86400
+  - rule_set:
+      name: PayPal
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/PayPal.yaml"
+      policy: 场景-金融风控
+      update_interval: 86400
+  # ── 通用代理 ──
   - rule_set:
       name: Telegram
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Telegram.yaml"
@@ -274,11 +539,6 @@ rules:
   - rule_set:
       name: Instagram
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Instagram.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: TikTok
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/TikTok.yaml"
       policy: 场景
       update_interval: 86400
   - rule_set:
@@ -302,108 +562,8 @@ rules:
       policy: 场景
       update_interval: 86400
   - rule_set:
-      name: YouTube
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/YouTube.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Netflix
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Netflix.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Disney
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Disney.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: HBO
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/HBO.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: PrimeVideo
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/PrimeVideo.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Emby
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Emby.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Spotify
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Spotify.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Bahamut
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Bahamut.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Steam
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Steam.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Epic
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Epic.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: EA
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/EA.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Blizzard
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Blizzard.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Nintendo
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Nintendo.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Xbox
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Xbox.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: UBI
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/UBI.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Game
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Game.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: Crypto
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Crypto.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: TronLink
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/TronLink.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: PayPal
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/PayPal.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
       name: Cloudflare
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/Cloudflare.yaml"
-      policy: 场景
-      update_interval: 86400
-  - rule_set:
-      name: DownloadCDN_Global
-      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/DownloadCDN_Global.yaml"
       policy: 场景
       update_interval: 86400
   - rule_set:
@@ -417,11 +577,20 @@ rules:
       policy: 场景
       update_interval: 86400
 
-  # ── 兜底 ──
-  - geoip:
-      match: CN                         # 已解析出 IP 且归属中国 -> CN
+  # ── CN IP 兜底（所有域名规则均未命中才走到这里，再做一次 DNS 解析）──
+  - rule_set:
+      name: ChinaASN                    # 依赖上面 asn_db_url 的 ASN 库，库拉不下来时这条规则静默不生效
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/ChinaASN.yaml"
       policy: CN
-      no_resolve: true                  # 只判断已有 IP 的连接，不为域名额外发起解析
+      update_interval: 86400
+  - rule_set:
+      name: ChinaIP
+      match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/ChinaIP.yaml"
+      policy: CN
+      update_interval: 86400
+  - geoip:
+      match: CN                         # 归属中国的 IP 兜底 -> CN
+      policy: CN
   - default:
       policy: 场景                      # 前面全没命中 -> 场景（在家直连 / 在外走 Proxy）；删掉场景组时改回 Proxy
 

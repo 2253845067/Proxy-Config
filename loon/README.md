@@ -1,8 +1,8 @@
 # Loon
 
-[← 返回总览](../README.md) · 配置文件：`loon.lcf`
+[← 返回总览](../README.md) · 主配置：`loon.lcf` · 精简版：`loon-lite.lcf`
 
-完整配置，可直接一键导入。本文件覆盖导入步骤，以及 DNS、规则求值、APNs、插件、场景分流这些 Loon 特有的细节。
+完整配置，可直接一键导入。主配置包含 6 个常用地区组与 4 个场景应用组，并通过 `场景分流` 及 4 个 `场景-*` 组保证连上 `YUQI` 路由器时全部直连（交给路由器上的 Mihomo 分流，避免双重代理）；如需精简版，将导入 URL 末尾替换为 `loon-lite.lcf` 即可。本文件覆盖导入步骤，以及 DNS、规则求值、APNs、插件、场景分流这些 Loon 特有的细节。
 
 ## 使用方法
 
@@ -36,13 +36,13 @@ Loon 的官方文档说明，加密 DNS 查询失败时仍可能回落到普通 
 
 ## 其他关键项
 
-`udp-fallback-mode = REJECT`（节点不支持 UDP 时直接拒绝，而不是回落到直连，否则 UDP 会绕开代理）、`disable-stun = true`（直连时丢弃 STUN）、`dns-reject-mode = LOOPBACKIP` + `domain-reject-mode = DNS`（拦截回环 IP，避免部分 App 立刻重试；官方取值是大写 `LOOPBACKIP` / `NOANSWER` / `NXDOMAIN`）、`allow-wifi-access = false`（不向局域网共享代理）、`ip-mode = dual` + `ipv6-vif = auto`。`skip-proxy` / `bypass-tun` 覆盖全部 RFC1918 与保留网段，所以局域网设备流量根本不进 Loon。
+`udp-fallback-mode = REJECT`（节点不支持 UDP 时直接拒绝，而不是回落到直连，否则 UDP 会绕开代理）、`disable-stun = true`（直连时丢弃 STUN）、`dns-reject-mode = LOOPBACKIP` + `domain-reject-mode = DNS`（拦截回环 IP，避免部分 App 立刻重试；官方取值是大写 `LOOPBACKIP` / `NOANSWER` / `NXDOMAIN`）、`allow-wifi-access = false`（不向局域网共享代理）、`ip-mode = v4-only` + `ipv6-vif = off`（与其余四端统一关闭 IPv6）。`skip-proxy` / `bypass-tun` 覆盖全部 RFC1918 与保留网段，所以局域网设备流量根本不进 Loon。
 
 ## 规则求值顺序
 
 Loon 是「本地 `[Rule]` → `[Remote Rule]`」，全部未命中时才回本地执行 `FINAL`；本地规则优先于订阅规则。
 
-所以 `[Rule]` 里的 APNs 段和 QUIC 拦截能盖住订阅里的同名判断，`FINAL,场景分流` 放在 `[Rule]` 末尾是正确位置——**不要**挪到 `[Remote Rule]` 后面，那样会让远程规则提前终止。
+所以 `[Rule]` 里的 APNs 段和 QUIC 拦截能盖住订阅里的同名判断，`FINAL,场景分流` 放在 `[Rule]` 末尾是正确位置——**不要**挪到 `[Remote Rule]` 后面，那样会让远程规则提前终止。同样地，本地 `[Rule]` **故意不写 `GEOIP,CN`**，否则纯 IP 国内流量会抢在 `[Remote Rule]` 的 `Reject` / `Ads_AWAvenue` / `Lan` / `Direct` 之前命中；国内 IP 兜底由 `[Remote Rule]` 末尾的 `ChinaASN` / `ChinaIP` 承担。
 
 ## QUIC 拦截
 
@@ -54,7 +54,7 @@ Loon 的拦截写在本地 `[Rule]` 里，优先级高于订阅规则，但局�
 
 本地 `[Rule]` 里把 APNs 的域名（`identity.apple.com`、`push.apple.com`、`push-apple.com.akadns.net`）和 Apple 的 5 个 `17.x` 网段 + 4 个 IPv6 `/48` 网段单独指向 `场景分流`，用于解决 iMessage、FaceTime 激活或收发异常。
 
-本地规则优先于订阅规则，因此它会盖住订阅里 `Apple.list → CN` 的整体直连；想无条件走代理就把这些行的 `场景分流` 换成 `Proxy`，不需要时整段注释掉。
+本地规则优先于订阅规则，因此它会盖住订阅里 `AppleCN.list → CN` 的整体直连；想无条件走代理就把这些行的 `场景分流` 换成 `Proxy`，不需要时整段注释掉。
 
 **不要照抄社区规则里的 `DOMAIN-SUFFIX,akadns.net` 和 `DOMAIN-KEYWORD,apple.com.edgekey.net`**：Loon 会按 CNAME 链匹配，而天气（`weather-data/weatherkit/weather-map.apple.com`）、App Store（`apps.apple.com`）、系统更新（`mesu.apple.com`）、iTunes、Support 全部 CNAME 到 `*.akadns.net`，加进来等于把这些流量一起拽到代理上，实测会直接导致 Apple Watch 天气、App Store 加载失败。
 
@@ -84,12 +84,12 @@ Loon 的拦截写在本地 `[Rule]` 里，优先级高于订阅规则，但局�
 
 番茄小说两套去广告都保留在阅读组，默认启用 `fanqie.plugin`（番茄三系去广告），kelee 的 `DragonRead` 设为禁用——两套会改写同一批响应，同时开只会互相干扰；想换另一套就把这两条的 `enabled` 对调。
 
-## WiFi 分流（可选）
+## WiFi 分流（透明代理路由器直连）
 
-`场景分流` 已把 `YUQI`（透明代理路由器）配成直连，`[Host]` 里 `ssid:YUQI = server:192.168.77.1` 指定了它在连上该 WiFi 时用路由器自身解析。`WiFi2` 保留为第二个路由器的模板，需要时手动改名并填写对应路由器 IP；不用第二个路由器时可以保留模板不动。
+`场景分流` 以及对应 4 个场景应用组（`🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`）的 `场景-*` 组均已将 `YUQI`（透明代理路由器）配成直连，确保连上 `YUQI` 时全部海外流量交给路由器上的 Mihomo 处理、不双重代理，同时 Loon 保持自动分流模式以继续生效去广告插件；`[Host]` 里 `ssid:YUQI = server:192.168.77.1` 指定了在该 Wi-Fi 下用路由器自身解析。`WiFi2` 保留为第二个路由器的模板，需要时手动改名并填写对应路由器 IP；不用第二个路由器时可以保留模板不动。
 
 有多个透明代理路由器 WiFi 时：
 
-- `[Proxy Group]` 的 `场景分流` 组里继续追加 `"SSID"=DIRECT`（如 `"WiFi3"=DIRECT`）；
+- `[Proxy Group]` 的 `场景分流` 与 4 个 `场景-*` 组里同步追加 `"SSID"=DIRECT`（如 `"WiFi3"=DIRECT`）；
 - `[Host]` 里每个 WiFi 单独一行 `ssid:SSID = server:路由器IP`（`ssid:` 与 `server:` 后都要顶格写，不能留空格，否则 SSID 名会带前导空格匹配不到）；
-- 普通 WiFi（没有路由器翻墙）不用列出，自动走 default 的 Proxy/Auto。
+- 普通 WiFi（没有路由器翻墙）不用列出，自动走各组的 default 策略（`Proxy` / `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`）。

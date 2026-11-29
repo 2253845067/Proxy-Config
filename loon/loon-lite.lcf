@@ -1,0 +1,265 @@
+# Loon 完整配置；导入与使用说明见 README。
+
+[General]
+# IPv6 解析模式：v4-only 仅用 IPv4，不查 AAAA 并拒绝 IPv6 连接，与其余四端关闭 IPv6 保持一致
+ip-mode = v4-only
+# IPv6 虚拟接口：off 同步关闭 IPv6 VIF（官方取值：off / auto / always），将来开启 IPv6 时与 ip-mode 一起改回
+ipv6-vif = off
+# 以下域名不走 Fake IP（Apple 推送、热点与局域网域名依赖真实 IP）
+# *.lan / *.local / *.arpa 必须保留真实 IP，否则本地设备（路由器、NAS、打印机）域名会被解析成 Fake IP
+real-ip = *.apple.com,*.icloud.com,*.lan,*.local,*.arpa
+# DNS 服务器：仅保留加密 DNS，避免系统 DNS 或明文 DNS 泄露查询域名
+# DoH 使用 IP 地址，避免依赖明文 DNS bootstrap。
+doh-server = https://223.5.5.5/dns-query,https://1.12.12.12/dns-query,https://223.6.6.6/dns-query
+# 劫持发往任意服务器 53 端口的明文 DNS 交给 Loon，防止应用绕过加密 DNS
+hijack-dns = *:53
+# SNI辅助规则匹配
+sni-sniffing = true
+# UDP相关
+disable-stun = true
+udp-fallback-mode = REJECT
+# 域名拦截行为（官方取值为大写：LOOPBACKIP / NOANSWER / NXDOMAIN；domain-reject-mode 取 DNS / Request）
+dns-reject-mode = LOOPBACKIP
+domain-reject-mode = DNS
+# Wi-Fi 访问：关闭表示不把代理共享给局域网其他设备；打开等于在本机开一个对外开放的代理端口
+allow-wifi-access = false
+# 共享时使用的本地端口（仅 allow-wifi-access = true 时生效）
+wifi-access-http-port = 1234
+wifi-access-socks5-port = 1235
+# 是否对局域网内其他设备的请求做 MITM：开了要在那些设备上装并信任证书，一般不需要
+mitm-on-wifi-access = false
+# 网络接口：auto 自动跟随当前主出口，切换有线/蜂窝/多网卡时不用手动指定
+interface-mode = auto
+# 测速超时 (s)
+test-timeout = 5
+# 策略组切换时关闭连接
+disconnect-on-policy-change = false
+# 代理测速 URL
+internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
+proxy-test-url = https://www.gstatic.com/generate_204
+# 解析器（跟随 Sub-Store 最新 release）
+resource-parser = https://gh-proxy.com/https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-parser.loon.min.js
+# 数据库：默认使用 Loon 内置的 GeoLite2，不指定第三方精简库；如需自定义可解除下面注释
+# geoip-url = https://gitlab.com/Loon0x00/loon_data/-/raw/main/geo/GeoLite2-Country.mmdb?inline=false
+# ipasn-url = https://gitlab.com/Loon0x00/loon_data/-/raw/main/geo/GeoLite2-ASN.mmdb?inline=false
+# 跳过某个域名或者 IP 段，这些目标主机将不会由 Loon Proxy 处理。
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local
+# 绕过路由
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+[Proxy]
+# 本段留空：节点由订阅注入，策略组里用 AllNodes（[Remote Filter] 产出）统一引用
+
+[Remote Proxy]
+# 本段留空：不单独下发节点列表，全部交给订阅
+
+[Remote Filter]
+AllNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*$"
+
+[Proxy Group]
+# ── Proxy ──
+Proxy = select,Auto,AllNodes,DIRECT,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
+Auto = url-test,AllNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+
+# ── CN ──
+CN = select,DIRECT,Proxy,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png
+
+# ── WiFi 分流（透明代理路由器环境自动直连）──
+# 有多个透明代理路由器 WiFi 时，继续追加 "SSID"=DIRECT；普通 WiFi 无需列出（自动走 default）
+场景分流 = ssid, default=Proxy, cellular=Proxy, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+
+[Rule]
+# ── 强制走 CN ──
+DOMAIN-SUFFIX,report-online.sh.wxgateway.com,CN
+DOMAIN-SUFFIX,diancan.xibeilangsaoma.com,CN
+# Apple 天气：AppleCN 规则集只列了 weather-data / weather-map / weatherkit，没有 apple.com 通配，
+# 不补这条 weather.apple.com 会落到 FINAL 走代理；weather-analytics-events 交给 WeatherKit 插件 DROP，
+# 这里不要写 CN，否则本地规则会盖掉插件的 REJECT-DROP。
+DOMAIN-SUFFIX,weather.apple.com,CN
+
+# ── Apple 推送 / iMessage / FaceTime 走代理 ──
+# 用途：iMessage、FaceTime 激活或收发异常时，把 APNs 相关域名与网段从「Apple 全量直连」里单独拎出来走代理。
+# 想无条件走代理就把下面的 场景分流 换成 Proxy；不需要时整段注释掉即可。
+# 注意：不要加 DOMAIN-SUFFIX,akadns.net 之类的「Akamai 调度域」规则。Loon 会按 CNAME 链匹配，
+#      而天气、App Store、系统更新、iTunes、Support 全都 CNAME 到 *.akadns.net，加进来会把这些流量
+#      一起拽到代理上（实测会直接导致 Apple Watch 天气、App Store 加载失败）。
+DOMAIN,identity.apple.com,场景分流
+DOMAIN-SUFFIX,push.apple.com,场景分流
+# courier.push.apple.com 的 CNAME 终点，与 mihomo / egern / sing-box 的 AppleServers 规则集保持一致；
+# 只写这个精确子域，不要写成 akadns.net 通配
+DOMAIN-SUFFIX,push-apple.com.akadns.net,场景分流
+IP-CIDR,17.249.0.0/16,场景分流,no-resolve
+IP-CIDR,17.252.0.0/16,场景分流,no-resolve
+IP-CIDR,17.57.144.0/22,场景分流,no-resolve
+IP-CIDR,17.188.128.0/18,场景分流,no-resolve
+IP-CIDR,17.188.20.0/23,场景分流,no-resolve
+IP-CIDR6,2620:149:a44::/48,场景分流,no-resolve
+IP-CIDR6,2403:300:a42::/48,场景分流,no-resolve
+IP-CIDR6,2403:300:a51::/48,场景分流,no-resolve
+IP-CIDR6,2a01:b740:a42::/48,场景分流,no-resolve
+
+# ── 掐断 QUIC，让浏览器回落到 TCP（与 mihomo 配置一致）──
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+
+# 注意：不要在本地 [Rule] 写 GEOIP,CN——Loon 本地 [Rule] 优先于 [Remote Rule]，
+# 写在这里会让纯 IP 国内连接直接绕过 [Remote Rule] 里的 Reject / Ads_AWAvenue / Lan / Direct；
+# 国内 IP 兜底已由 [Remote Rule] 末尾的 ChinaASN / ChinaIP 承担。
+FINAL,场景分流
+
+[Remote Rule]
+# 全部来自 Repcz/Tool（分支 X）的 Loon 列表，上游每日自动重建
+# ── REJECT ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Reject.list, policy=REJECT, tag=Reject, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Ads_AWAvenue.list, policy=REJECT, tag=Ads_AWAvenue, enabled=true
+
+# ── DIRECT ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Lan.list, policy=DIRECT, tag=Lan, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Direct.list, policy=DIRECT, tag=Direct, enabled=true
+
+# ── CN ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/WeChat.list, policy=CN, tag=WeChat, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Bilibili.list, policy=CN, tag=Bilibili, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AppleCN.list, policy=CN, tag=AppleCN, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OneDrive.list, policy=CN, tag=OneDrive, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_CN.list, policy=CN, tag=DownloadCDN_CN, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaDomain.list, policy=CN, tag=ChinaDomain, enabled=true
+
+# ── Proxy（走 场景分流）──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=场景分流, tag=AI, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=场景分流, tag=OpenAI, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Telegram.list, policy=场景分流, tag=Telegram, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Twitter.list, policy=场景分流, tag=Twitter, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Facebook.list, policy=场景分流, tag=Facebook, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Instagram.list, policy=场景分流, tag=Instagram, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TikTok.list, policy=场景分流, tag=TikTok, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Reddit.list, policy=场景分流, tag=Reddit, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Google.list, policy=场景分流, tag=Google, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Github.list, policy=场景分流, tag=Github, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Microsoft.list, policy=场景分流, tag=Microsoft, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/YouTube.list, policy=场景分流, tag=YouTube, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Netflix.list, policy=场景分流, tag=Netflix, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Disney.list, policy=场景分流, tag=Disney, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/HBO.list, policy=场景分流, tag=HBO, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PrimeVideo.list, policy=场景分流, tag=PrimeVideo, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Emby.list, policy=场景分流, tag=Emby, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Spotify.list, policy=场景分流, tag=Spotify, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Bahamut.list, policy=场景分流, tag=Bahamut, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Steam.list, policy=场景分流, tag=Steam, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Epic.list, policy=场景分流, tag=Epic, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/EA.list, policy=场景分流, tag=EA, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Blizzard.list, policy=场景分流, tag=Blizzard, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Nintendo.list, policy=场景分流, tag=Nintendo, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Xbox.list, policy=场景分流, tag=Xbox, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/UBI.list, policy=场景分流, tag=UBI, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Game.list, policy=场景分流, tag=Game, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Crypto.list, policy=场景分流, tag=Crypto, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TronLink.list, policy=场景分流, tag=TronLink, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PayPal.list, policy=场景分流, tag=PayPal, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Cloudflare.list, policy=场景分流, tag=Cloudflare, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_Global.list, policy=场景分流, tag=DownloadCDN_Global, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AppleServers.list, policy=场景分流, tag=AppleServers, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Proxy.list, policy=场景分流, tag=Proxy, enabled=true
+
+# ── CN IP 兜底（置于海外规则之后，避免纯 IP 海外流量或未命中域名被提前截走）──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaASN.list, policy=CN, tag=ChinaASN, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=CN, tag=ChinaIP, enabled=true
+
+[Host]
+# 每个透明代理路由器 WiFi 一行，IP 填各自路由器管理 IP
+# 官方写法是 ssid:名称 = server:IP，冒号后不留空格，否则 SSID 名可能带前导空格导致匹配不到
+ssid:YUQI = server:192.168.77.1
+ssid:WiFi2 = server:10.0.0.2
+
+[Rewrite]
+# 本段留空：URL 改写全部来自 [Plugin] 里插件自带的 Rewrite
+
+[Script]
+# 本段留空：脚本运行由插件（BoxJs / Script-Hub / 去广告插件）提供，不在本地写死
+
+[Plugin]
+# 说明：插件会把自家域名合并进 [Mitm]，一次全开会扩大解密范围，首次「一键更新所有外部资源」也会变慢；
+#      某个 App 出现证书 / 网络异常时，先关掉它对应的插件再排查。
+#      行内 policy= 表示该插件的规则走哪个策略；pin=true 表示固定在列表前部、不参与自动重排。
+
+# ── 系统与基础（防泄漏 / 订阅 / 脚本）──
+# pin=true 保护这两个防泄漏插件不被自动重排走，它们挂了 DNS 泄露会悄悄回归
+https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, pin=true, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, pin=true, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=场景分流, enabled=true
+https://kelee.one/Tool/Loon/Lpx/QuickSearch.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=场景分流, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=场景分流, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=场景分流, enabled=true
+
+# ── Apple / 天气 ──
+# 旧的天气增强，与下面的 iRingo 功能重叠，保持禁用
+https://kelee.one/Tool/Loon/Lpx/AppleWeatherEnhancer.lpx, enabled=false
+# iRingo 两个版本二选一，不要同时启用（都 MITM weatherkit.apple.com）
+# Rewrite 版：纯 URL 重写，把 API 请求转到第三方中转 weatherkit.pages.dev，不需要 token；
+#            代价是天气请求（含坐标）经第三方服务，且 pages.dev 需走代理才通
+https://gh-proxy.com/https://github.com/NSRingo/WeatherKit/raw/main/modules/iRingo.WeatherKit.Rewrite.lpx, enabled=true
+# 脚本版：本地改写响应体，可接彩云 / 和风 / WAQI，需要 token 才有效果；脚本从 GitHub releases 拉，
+#        该 release 走 gh-proxy 返回 520，所以用 ghfast.top
+https://ghfast.top/https://github.com/NSRingo/WeatherKit/releases/latest/download/iRingo.WeatherKit.lpx, enabled=false
+
+# ── 微信 ──
+# 三个插件改写同一批响应，微信提示网络异常 / 证书错误时先关这三个
+https://kelee.one/Tool/Loon/Lpx/WexinMiniPrograms_Remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Weixin_external_links_unlock.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Weixin_Official_Accounts_remove_ads.lpx, enabled=true
+
+# ── 社交与社区 ──
+https://kelee.one/Tool/Loon/Lpx/TelegramRedirect.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/RedPaper_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Soul_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Tieba_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/CoolApk_remove_ads.lpx, enabled=true
+
+# ── 电商与生活服务 ──
+https://kelee.one/Tool/Loon/Lpx/Taobao_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/PinDuoDuo_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/JD_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/JDWaimai_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/JD_Price.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/FleaMarket_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/smzdm_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Cainiao_remove_ads.lpx, enabled=true
+
+# ── 出行 ──
+https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/DiDi_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/12306_remove_ads.lpx, enabled=true
+
+# ── 影音 ──
+https://kelee.one/Tool/Loon/Lpx/NeteaseCloudMusic_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/SodaMusic_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/YouTubeSubtitlesTranslation.lpx, enabled=true
+
+# ── 阅读 ──
+https://kelee.one/Tool/Loon/Lpx/ShuQiCenterReader_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/SevenCat_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/iReaderDejian_remove_ads.lpx, enabled=true
+# 番茄小说两套：默认用的是 fanqie.plugin；kelee 的 DragonRead 保留但禁用，避免两套改写同一批响应。
+# 想换回 kelee 那套就把这两条的 enabled 对调
+https://gh-proxy.com/https://raw.githubusercontent.com/taiji951906413/fanqie-loon/refs/heads/main/fanqie.plugin, tag=番茄三系去广告, enabled=true
+https://kelee.one/Tool/Loon/Lpx/DragonRead_remove_ads.lpx, enabled=false
+
+# ── 网盘 / 浏览器 / 搜索 ──
+https://kelee.one/Tool/Loon/Lpx/BaiduNetDisk_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/123NetWorkDisk_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/mobileClouds_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/QuarkBrowser_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/QuarkScanking_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BaiduSearchWebpage_remove_ads.lpx, enabled=true
+
+[Mitm]
+# 番茄插件（fanqie.plugin）里把 MITM 域名写成了 "%APPEND% ..."，Loon 不认这个前缀，
+# 这里显式声明一遍，保证插件里的信息流广告改写脚本能真正生效
+hostname = *.fqnovel.com,*.snssdk.com,*.zijieapi.com
+ca-p12=
+ca-passphrase=
+skip-server-cert-verify=false

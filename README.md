@@ -11,15 +11,24 @@
 | 目录 | 说明 | 文档 |
 | --- | --- | --- |
 | `mihomo/` | Mihomo 配置模板（Sub-Store 远程模板，文件里不含节点） | [mihomo/README.md](mihomo/README.md) |
-| `mihomo/mihomo.yaml` | 当前使用的 Mihomo 主配置 | ↑ |
+| `mihomo/mihomo.yaml` | 主配置（含 6 个常用地区组 + 4 个场景应用组） | ↑ |
+| `mihomo/mihomo-lite.yaml` | 精简版配置（仅保留 `Proxy` / `Auto` / `CN`） | ↑ |
 | `loon/` | Loon 配置文件（完整配置，可直接一键导入） | [loon/README.md](loon/README.md) |
-| `loon/loon.lcf` | 当前使用的 Loon 主配置 | ↑ |
+| `loon/loon.lcf` | 主配置（含 6 地区组 + 4 场景应用组 + `YUQI` 透明代理全直连） | ↑ |
+| `loon/loon-lite.lcf` | 精简版配置（仅保留 `Proxy` / `Auto` / `CN` / `场景分流`） | ↑ |
 | `surge/` | Surge 配置文件（本地入口按段引用远程核心） | [surge/README.md](surge/README.md) |
-| `surge/surge.conf` | 当前使用的 Surge 主配置 | ↑ |
+| `surge/surge.conf` | 主配置（含 6 地区组 + 4 场景应用组 + 隐藏 `场景-*` 全直连 + Tailscale） | ↑ |
+| `surge/surge-lite.conf` | 精简版配置（仅保留 `Proxy` / `Auto` / `CN` / `场景分流` + Tailscale） | ↑ |
+| `surge/local.conf` / `local-lite.conf` | Surge 本地入口模板（分别引用 `surge.conf` / `surge-lite.conf`，仅本机保存订阅与证书） | ↑ |
+| `surge/install.html` | Surge 配置导入、本地入口复制与 47 个模块一键安装页 | ↑ |
 | `egern/` | Egern 配置文件（完整配置，可直接一键导入） | [egern/README.md](egern/README.md) |
-| `egern/egern.yaml` | 当前使用的 Egern 主配置 | ↑ |
+| `egern/egern.yaml` | 主配置（含 6 地区组 + 4 场景应用组 + 隐藏 `场景-*` 全直连） | ↑ |
+| `egern/egern-lite.yaml` | 精简版配置（仅保留 `场景` / `Proxy` / `Auto` / `CN`） | ↑ |
 | `singbox/` | sing-box 配置模板（完整配置，仅 reF1nd 分支核心可用） | [singbox/README.md](singbox/README.md) |
-| `singbox/config.json` | sing-box 主配置 | ↑ |
+| `singbox/config.json` | 主配置（含 6 个常用地区组 + 4 个场景应用组） | ↑ |
+| `singbox/config-lite.json` | 精简版配置（仅保留 `Proxy` / `Auto` / `CN`） | ↑ |
+| `scripts/check.py` | 五端语法、规则清单、正则、策略闭环与防泄密一致性自检脚本 | — |
+| `.github/workflows/check.yml` | GitHub Actions 自动校验工作流（每次推送 / PR 自动运行 `scripts/check.py`） | — |
 | `.gitignore` | 忽略 `.DS_Store` 与本地 `.workbuddy/` 工作区数据 | — |
 | `.gitattributes` | 统一按文本处理，提交时做 LF 归一化，避免 Windows 换行符把配置改成 CRLF | — |
 
@@ -72,7 +81,7 @@ Sub-Store 拉取模板这一步例外：优先用 GitHub 原始地址，`gh-prox
 >
 > 规则集**同源**，但本地补充规则**不完全相同**，看分流结果时不要只看规则集：Loon 额外强制两条业务域名直连（`report-online.sh.wxgateway.com`、`diancan.xibeilangsaoma.com`），天气域名方面，`weather.apple.com → CN` 已在 `[Rule]` 里写死，与其他四端一致；只有 `weather-analytics-events.apple.com` **有意不写** CN——它交给 WeatherKit 插件做 REJECT-DROP，本地补 `DOMAIN-SUFFIX,CN` 会盖掉插件处理，不要补。Surge 的天气域名补丁与 mihomo / Egern / sing-box 对齐。
 >
-> **国内判定**：mihomo / Loon / Egern / Surge 都是四层——`ChinaDomain`（1.3 万条域名）→ `ChinaASN`（5076 条运营商 ASN，补 `ChinaIP` 漏掉的国内 IP）→ `ChinaIP`（CIDR 列表）→ `GEOIP,CN` 兜底，但 **Surge 的排列位置不同**：Surge 求值到第一条 IP 规则时会暂停并做一次真实 DNS 解析，所以 Surge 里 IP 三层被整体挪到「所有域名规则之后、`FINAL` 之前」，并且**不带** `no-resolve`——只有「域名表全没命中」的流量才解析一次做 IP 兜底；命中域名表时零解析。mihomo / Loon / Egern 仍是 `ChinaASN` / `ChinaIP` 紧跟在 `ChinaDomain` 后面并带 `no-resolve`（它们的规则引擎不因 IP 规则中断求值）。Surge 的 `IP-ASN` 用的是客户端自带的 GeoLite2 ASN 库（随 App 更新，配置里无法更换）。sing-box 只有三层（`ChinaDomain` → `ChinaIP` → 末条 `final: Proxy`），没有 ASN 和 GEOIP 兜底。
+> **国内判定**：五端统一采用「**域名规则前置、CN IP 规则后置**」顺序，避免海外域名在命中代理域名规则前被提前触发 DNS 解析或误走国内。mihomo / Egern / Surge 为四层——`ChinaDomain`（1.3 万条域名）→ 全部海外域名规则之后再以 `ChinaASN`（5076 条运营商 ASN）→ `ChinaIP`（CIDR 列表）→ `GEOIP,CN` 兜底（前置的 `Lan` 均带 `no-resolve` / `no_resolve: true`，只有域名表全未命中的流量才在末尾解析一次做 IP 兜底）；Surge 的 `IP-ASN` 用客户端自带的 GeoLite2 ASN 库（随 App 更新，配置里无法更换）。Loon 为三层（`ChinaDomain` → `[Remote Rule]` 末尾的 `ChinaASN` → `ChinaIP`），故意不在本地 `[Rule]` 写 `GEOIP,CN`，以免本地规则优先级高于 `[Remote Rule]` 导致纯 IP 流量绕过远程广告拦截。sing-box 为三层（`ChinaDomain` → `resolve` → `ChinaIP` → 末条 `final: Proxy`），没有 ASN 和 GEOIP 兜底。
 >
 > **规则格式**：mihomo 用文本 `classical` 列表（`behavior: classical` + `format: text`），不依赖 mrs 格式，旧内核也能跑；Loon / Surge 是文本 list；Egern 是 yaml 规则集；sing-box 是编译后的 `.srs` 二进制。
 
@@ -80,10 +89,10 @@ Sub-Store 拉取模板这一步例外：优先用 GitHub 原始地址，`gh-prox
 
 | 项目 | Mihomo | Loon | Egern | Surge | sing-box |
 | --- | --- | --- | --- | --- | --- |
-| 策略组 | `Proxy` / `Auto` / `CN` | 同 + `场景分流` | `场景` / `Proxy` / `Auto` / `CN`（+ 隐藏的 `机场订阅`） | 同 + `场景分流`（+ 隐藏的 `机场订阅`） | `Proxy` / `Auto` / `CN` |
-| 广告拦截 | `REJECT-DROP` | `REJECT` | `REJECT-NO-DROP` | `REJECT` + `pre-matching`（DNS / SYN 阶段即拒，命中风暴时自动升级 `REJECT-DROP`） | `action: reject` |
+| 策略组 | `Proxy` / `Auto` / `CN` + 6 地区组 + 4 场景应用组 | 同 + `场景分流` & 4 个 `场景-*`（`YUQI` 全直连） | 同 + `场景` & 4 个隐藏 `场景-*`（+ 隐藏 `机场订阅`） | 同 + `场景分流` & 4 个隐藏 `场景-*`（+ `local.conf` `机场订阅`） | `Proxy` / `Auto` / `CN` + 6 地区组 + 4 场景应用组 |
+| 广告拦截 | `REJECT-DROP` | `REJECT` | `REJECT-DROP` | `REJECT` + `pre-matching`（DNS / SYN 阶段即拒，命中风暴时自动升级 `REJECT-DROP`） | `action: reject` |
 | QUIC 拦截 | 规则 `AND,((NETWORK,udp),(DST-PORT,443))` | 规则 `AND,((PROTOCOL,UDP),(DEST-PORT,443))` | `block_quic: true` 开关（不是规则） | `block-quic = all` 开关（不是规则；拦截所有 UDP/443） | 规则 `{"network":"udp","port":443}` |
-| 国内判定 | 四层 | 四层 | 四层 | 四层（ASN 库随 App 更新，配置无法更换） | 三层（无 ASN） |
+| 国内判定 | 四层（IP 兜底后置） | 三层（远程末尾 `ChinaASN` / `ChinaIP`） | 四层（IP 兜底后置） | 四层（IP 兜底后置；ASN 库随 App 更新） | 三层（无 ASN） |
 | `CN` 组可选项 | `DIRECT` / `Proxy` / `REJECT` | 同 | 同 | 同 | `direct` / `Proxy` |
 | 规则格式 | classical text | text | yaml | text | srs |
 
@@ -101,14 +110,20 @@ Sub-Store 拉取模板这一步例外：优先用 GitHub 原始地址，`gh-prox
 
 ## 改动后自检
 
-改完配置至少跑一遍语法校验，再提交：
+改完配置先跑一遍仓库自带的一致性与语法校验脚本（零第三方依赖；每次 push / PR 也会由 GitHub Actions `.github/workflows/check.yml` 自动执行）：
+
+```bash
+python3 scripts/check.py
+```
+
+也可以单独运行内核级校验：
 
 ```text
 mihomo -t -f mihomo/mihomo.yaml
 sing-box check -c singbox/config.json
 ```
 
-Loon / Egern / Surge 没有本地校验器，导入后在客户端 [配置] 页确认无红色报错，再逐项核对规则集数量（46 / 46 / 46 / 46 / 45）。
+Loon / Egern / Surge 没有本地官方校验器，`scripts/check.py` 会核对规则集数量（46 / 46 / 46 / 46 / 45）、节点过滤正则一致性、策略引用闭环、`YUQI` 透明代理直连覆盖与防泄密检查；导入客户端后仍在 [配置] 页确认无红色报错即可。
 
 相关参考：
 

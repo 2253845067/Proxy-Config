@@ -1,8 +1,8 @@
 # sing-box
 
-[← 返回总览](../README.md) · 配置文件：`config.json`
+[← 返回总览](../README.md) · 主配置：`config.json` · 精简版：`config-lite.json`
 
-完整配置，仅 reF1nd 分支核心可用。本文件覆盖核心要求、订阅接入、DNS、TUN、面板与规则集。
+完整配置，仅 reF1nd 分支核心可用。本文件覆盖核心要求、订阅接入、DNS、TUN、面板与规则集。如需仅保留 `Proxy` / `Auto` / `CN` 的精简版，取同目录 `config-lite.json` 即可。
 
 ## 获取配置
 
@@ -20,13 +20,13 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/singbox/config.js
 
 ## 概览
 
-`singbox/config.json` 对应 Mihomo 的 `Proxy` / `Auto` / `CN` 三个策略组（`Proxy` 默认 `Auto`、`CN` 默认 `direct`），并保留广告拦截、国内直连、海外代理、TUN 和 DNS 分流逻辑。
+`singbox/config.json` 与 Mihomo 主配置保持一致：包含 `Proxy` / `Auto` / `CN`、6 个地区自动测速组（`🇭🇰 香港` / `🇯🇵 日本` / `🇰🇷 韩国` / `🇸🇬 新加坡` / `🇺🇸 美国` / `🇹🇼 台湾`）与 4 个场景应用组（`🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`），并保留广告拦截、国内直连、海外分流、TUN 和 DNS 分流逻辑。
 
 ## 核心要求
 
 本配置使用 sing-box_reF1nd 分支的 Provider 功能，**必须用 reF1nd 核心运行**；文件里的 `$schema` 也指向 `reF1nd/sing-box` 的 `reF1nd-testing-next` 分支文档。
 
-官方 sing-box 核心会因 7 处 fork 专属字段直接启动失败：`providers`、`dns.servers[].type: group`（两处）、outbound 的 `providers` / `use_all_providers`、`route.rules[].match_only`、`experimental.urltest_unified_delay`。
+官方 sing-box 核心会因 6 处 fork 专属字段直接启动失败：`providers`、`dns.servers[].type: group`（两处）、outbound 的 `providers`、`route.rules[].match_only`、`experimental.urltest_unified_delay`。
 
 导入前可用对应的 reF1nd 核心检查配置：
 
@@ -44,7 +44,7 @@ sing-box check -c singbox/config.json
 
 配置使用 reF1nd 的并发 DNS 组、Provider HTTP 客户端和 `resolve.match_only`：先匹配域名规则，解析后再匹配 IP 规则，同时保留原始域名用于实际连接。
 
-`default_domain_resolver: cn` 决定未被 DNS 规则命中的域名走国内 DoH 解析；DNS rule-set 与 CN / 直连分流一致，只有海外分类规则命中的域名才交给 `remote`（8.8.8.8 / 1.1.1.1，经 `Proxy`）。
+`route.default_domain_resolver: cn` 用于解析出站 / 订阅服务器自身域名（避免节点域名解析形成循环）；客户端查询中命中 `dns.rules` 的国内/直连规则集走国内 DoH（`cn`），其余未命中域名则由 `dns.final: remote` 交给海外 DoH（8.8.8.8 / 1.1.1.1，经 `Proxy`）。
 
 ## TUN 与入站
 
@@ -68,7 +68,7 @@ TUN 入站已启用自动路由和严格路由（`auto_route` / `strict_route`�
 
 `CN` 策略组只有 `direct` / `Proxy` 两个选项：官方已弃用 `block` 出站，REJECT 需通过规则 `action: reject` 实现，因此不再往组里塞 REJECT（这点与 Mihomo / Egern 的 `CN` 组略有不同）。
 
-规则集使用 sing-box 原生 `.srs` 文件，同样来自 Repcz/Tool 的 `sing-box/Rules/`，首次启动时经 `ghfast.top` 下载。若运行时提示规则集解析失败，说明本地 reF1nd 核心版本落后于规则集格式，优先升级核心，不要改回旧的 SagerNet 规则集（域名覆盖差很多）。
+规则集使用 sing-box 原生 `.srs` 文件，同样来自 Repcz/Tool 的 `sing-box/Rules/`，通过 `route.default_http_client: "download"` 经 `ghfast.top` 下载。若运行时提示规则集解析失败，说明本地 reF1nd 核心版本落后于规则集格式，优先升级核心，不要改回旧的 SagerNet 规则集（域名覆盖差很多）。
 
 ## 缓存
 

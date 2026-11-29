@@ -1,8 +1,8 @@
 # Egern
 
-[← 返回总览](../README.md) · 配置文件：`egern.yaml`
+[← 返回总览](../README.md) · 主配置：`egern.yaml` · 精简版：`egern-lite.yaml`
 
-完整配置，可一键导入。本文件覆盖导入步骤，以及 DNS、策略组顺序、场景（SSID）分流、局域网排除、模块与 MITM 这些 Egern 特有的细节。
+完整配置，可一键导入。主配置包含 6 个常用地区组与 4 个场景应用组，并通过隐藏的 `场景-*` 条件组保证连上 `YUQI` 路由器时全部直连（交给路由器上的 Mihomo 分流，避免双重代理）；如需精简版，将导入 URL 末尾替换为 `egern-lite.yaml` 即可。本文件覆盖导入步骤，以及 DNS、策略组顺序、场景（SSID）分流、局域网排除、模块与 MITM 这些 Egern 特有的细节。
 
 ## 使用方法
 
@@ -31,25 +31,25 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/egern/egern.yaml
 
 `bootstrap`（223.5.5.5 / 119.29.29.29）只用于解析 DoH 主机名，同样必须是国内可达的地址。
 
-`forward` 已让 Lan、Direct、WeChat、Bilibili、AppleCN、OneDrive、DownloadCDN_CN 和 ChinaDomain 使用国内 DNS，其他域名经 Proxy 使用海外 DNS。
+`forward` 顶部已通过 `ssid: YUQI → 192.168.77.1` 把连上透明代理路由器时的 DNS 交给路由器处理（与 Surge `[SSID Setting]` / Loon `[Host]` 对齐）；其他网络下，Lan、Direct、WeChat、Bilibili、AppleCN、OneDrive、DownloadCDN_CN 和 ChinaDomain 使用国内 DNS，其余域名经 Proxy 使用海外 DNS。
 
 ## 运行模式与端口
 
 `vif_only: true` 表示只走 VIF（TUN）模式，不接管系统代理；`http_port: 3080` / `socks_port: 3090` 只监听本机（`allow_external_connections: false`）；`compat_route: true` 打开兼容路由，减少路由冲突。
 
-## Proxy 组：Auto 在前，节点直接跟在后
+## Proxy 组：Auto 与地区组在前，节点直接跟在后
 
-`Proxy` 里只有 `Auto` 一个静态子策略，之后就是全部订阅节点（按名称去重），所以手动挑单个节点只需点开 `Proxy` 一次，不用再进一层汇总组。
+主配置 `egern.yaml` 的 `Proxy` 顶部是 `Auto` 与 6 个地区测速组（精简版 `egern-lite.yaml` 仅放 `Auto`），之后紧跟全部订阅节点（按名称去重），所以手动挑单个节点只需点开 `Proxy` 一次，不用再进一层汇总组。
 
-顺序不是猜的——官方语义是「`urls` 与 `policies` 混用时，订阅节点排在静态子策略之后」。这条规则是**单向的**：静态项只能排在节点前面，**没法排到节点后面**，所以「`Auto` → 节点 → `DIRECT`/`REJECT`」这种顺序在 Egern 里写不出来。当前取舍是让节点紧跟 `Auto`，直连 / 拒绝改由 `CN` 组切换（那里仍是 `DIRECT` / `Proxy` / `REJECT` 三项）；想把它们加回来就在 `policies` 里补 `- DIRECT` / `- REJECT`，位置会是 `Auto` 之后、节点之前。
+顺序不是猜的——官方语义是「`urls` 与 `policies` 混用时，订阅节点排在静态子策略之后」。这条规则是**单向的**：静态项只能排在节点前面，**没法排到节点后面**，所以「`Auto` → 节点 → `DIRECT`/`REJECT`」这种顺序在 Egern 里写不出来。当前取舍是让节点紧跟 `Auto` 与地区组，直连 / 拒绝改由 `CN` 组切换（那里仍是 `DIRECT` / `Proxy` / `REJECT` 三项）；想把它们加回来就在 `policies` 里补 `- DIRECT` / `- REJECT`，位置会是静态项之后、节点之前。
 
 这里**故意没有用 `flatten`**：文档说 flatten 会展开「所有」嵌套策略组，`Auto` 会被一起展开、从列表里消失，正好和「第一个是 Auto」冲突。
 
-## 场景分流（SSID 直连）
+## 场景分流（SSID 直连）与策略组
 
-`场景` 是 `conditional` 组，连上 `YUQI` 或模板 SSID `WiFi2` 时整体走 `DIRECT`，其他网络走 `Proxy`。国内与局域网规则仍使用 `DIRECT` / `CN`，所有海外分类规则以及兜底规则都指向 `场景`，因此连上指定 Wi-Fi 时海外分类流量也交给路由器，其他网络才走代理节点。
+`场景` 以及 4 个隐藏的 `场景-*`（`场景-AI` / `场景-流媒体` / `场景-游戏下载` / `场景-金融风控`）共用 YAML 锚点 `*SceneDirectRules`：连上 `YUQI` 或模板 SSID `WiFi2` 时全部走 `DIRECT`（交给 `YUQI` 路由器上的 Mihomo 分流，避免双重代理），其他网络分别走 `Proxy` / `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`。增删透明代理 Wi-Fi 只需改 `场景` 组里的 `rules` 一处，四个隐藏组自动联动。
 
-`close_connections_on_policy_change: true` 会在策略切换时断开旧连接，使切换及时生效。
+6 个地区测速组（`🇭🇰 香港` / `🇯🇵 日本` / `🇰🇷 韩国` / `🇸🇬 新加坡` / `🇺🇸 美国` / `🇹🇼 台湾`）均通过 `flatten: true` 复用 `机场订阅`，不重复拉取订阅链接。`close_connections_on_policy_change: true` 会在策略切换时断开旧连接，使切换及时生效。
 
 ## 局域网排除
 
@@ -62,9 +62,11 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/egern/egern.yaml
 
 ## 广告拦截与 STUN
 
-`Reject` / `Ads_AWAvenue` 走 `REJECT-NO-DROP`（丢弃不回 RST），与 mihomo 的 `REJECT-DROP` 语义对齐——回 RST 等于告诉广告 SDK「这里有拦截器」，会触发重试甚至上报特征；代价是拦截表现为超时，个别 App 首屏可能慢 1-3 秒，疑似误杀就去看这两条规则的命中日志。
+`Reject` / `Ads_AWAvenue` 走 `REJECT-DROP`（静默丢弃不回 RST），与 mihomo 的 `REJECT-DROP` 语义对齐——回 RST 等于告诉广告 SDK「这里有拦截器」，会触发重试甚至上报特征（注意 `REJECT-NO-DROP` 的语义是「照常拒绝、禁止自动升级为 DROP」，不要混用）；代价是拦截表现为超时，个别 App 首屏可能慢 1-3 秒，疑似误杀就去看这两条规则的命中日志。
 
-`rules` 第一条是 `protocol: stun → REJECT`，用于防 WebRTC 泄漏真实 IP；这条**故意用 `REJECT` 而不是 `REJECT-NO-DROP`**，因为 WebRTC 需要快速失败才能及时回落 TURN，静默丢弃会让通话建立多等 5-10 秒。重度用 FaceTime / 语音会议的人若发现通话质量下降，先注释这一条。
+`rules` 第一条是 `protocol: stun → REJECT`，用于防 WebRTC 泄漏真实 IP；这条**故意用 `REJECT` 而不是 `REJECT-DROP`**，因为 WebRTC 需要快速失败才能及时回落 TURN，静默丢弃会让通话建立多等 5-10 秒。重度用 FaceTime / 语音会议的人若发现通话质量下降，先注释这一条。
+
+`Lan` 规则集已加 `no_resolve: true`，而 `ChinaASN` / `ChinaIP` / `geoip: CN` 统一放在所有海外域名规则之后，避免海外域名被提前触发 DNS 解析。
 
 ## 出口 IP 探测
 
@@ -102,7 +104,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/egern/egern.yaml
 
 ## QUIC
 
-Egern 不是用规则拦截，而是 `block_quic: true`——全局一份，`机场订阅` / `Proxy` / `Auto` 三个组各一份。需要 HTTP/3 时要一次性把这些开关都关掉，只关一个不生效。
+Egern 不是用规则拦截，而是 `block_quic: true`——全局一份，以及 `机场订阅` / `Proxy` / `Auto` / 4 个场景应用组 / 6 个地区组各一份。需要 HTTP/3 时要一次性把这些开关都关掉，只关一个不生效。
 
 ## 订阅与过滤
 

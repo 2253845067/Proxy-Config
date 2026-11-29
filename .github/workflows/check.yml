@@ -1,0 +1,71 @@
+name: Config Consistency Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  check:
+    name: Validate Proxy Configs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python validators (PyYAML & jsonschema)
+        run: pip install --quiet pyyaml jsonschema
+
+      - name: Install latest stable Mihomo binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          URL=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+            | python3 -c "import sys, json, re; assets = json.load(sys.stdin)['assets']; print(next(a['browser_download_url'] for a in assets if re.match(r'^mihomo-linux-amd64-v\d+\.\d+\.\d+\.gz$', a['name'])))")
+          curl -fsSL "$URL" | gunzip > /usr/local/bin/mihomo
+          chmod +x /usr/local/bin/mihomo
+          mihomo -v
+
+      - name: Run consistency, schema & Mihomo kernel check
+        run: python3 scripts/check.py --schema
+
+      - name: Clean up old workflow runs (keep latest 10 per workflow)
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          cleanup_workflow() {
+            local wf_id="$1"
+            local keep_completed="$2"
+            local start_line=$((keep_completed + 1))
+            gh api --paginate "repos/${{ github.repository }}/actions/workflows/${wf_id}/runs?per_page=100" \
+              --jq '.workflow_runs[] | select(.status == "completed" and (.id | tostring) != env.CURRENT_RUN_ID) | .id' \
+              | tail -n "+${start_line}" \
+              | while read -r run_id; do
+                  [ -n "$run_id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/runs/${run_id}" || true
+                done
+          }
+
+          # 1. check.yml：保留本次运行 + 最近 9 条已完成记录 = 共 10 条
+          cleanup_workflow "check.yml" 9
+
+          # 2. pages build and deployment：保留最近 10 条已完成记录，不触碰进行中的部署
+          PAGES_WF_ID=$(gh api "repos/${{ github.repository }}/actions/workflows" \
+            --jq '.workflows[] | select(.path == "dynamic/pages/pages-build-deployment" or .name == "pages build and deployment" or .name == "pages-build-deployment") | .id' \
+            | head -n 1 || true)
+          if [ -n "$PAGES_WF_ID" ]; then
+            cleanup_workflow "$PAGES_WF_ID" 10
+          fi

@@ -1,8 +1,8 @@
 # Mihomo
 
-[← 返回总览](../README.md) · 配置文件：`mihomo.yaml`
+[← 返回总览](../README.md) · 主配置：`mihomo.yaml` · 精简版：`mihomo-lite.yaml`
 
-Mihomo 配置模板，供 Sub-Store 远程引用，文件里不含节点。节点、策略组注入、DNS 与 QUIC 的细节都在下面。
+Mihomo 配置模板，供 Sub-Store 远程引用，文件里不含节点。节点、策略组注入、DNS 与 QUIC 的细节都在下面。如需不含地区组与应用组的极简三组版本，把下方链接末尾的 `mihomo.yaml` 换成 `mihomo-lite.yaml` 即可。
 
 ## 使用方法
 
@@ -23,15 +23,19 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/mihomo/mihomo.yam
 https://gh-proxy.com/https://raw.githubusercontent.com/2253845067/Proxy-Config/main/mihomo/mihomo.yaml
 ```
 
-> **注意**：Sub-Store 拉取模板这一步镜像不保证可用——`gh-proxy.com` 对某些路径会返回 403，遇到就换回 GitHub 原始地址。这一步和配置里的规则集下载不同：`mihomo.yaml` 内 50 个规则集外链本来就走 `gh-proxy.com`，只有「Sub-Store 拉模板」这一跳用原始地址最稳。
-
-```
+> **注意**：Sub-Store 拉取模板这一步镜像不保证可用——`gh-proxy.com` 对某些路径会返回 403，遇到就换回 GitHub 原始地址。这一步和配置里的规则集下载不同：`mihomo.yaml` 内 46 个规则集外链均走 `gh-proxy.com`，只有「Sub-Store 拉模板」这一跳用原始地址最稳。
 
 ## 策略组
 
-`Proxy` 手动选择（内含 `Auto` 与全部订阅节点）、`Auto` 自动测速（300 秒一轮、容差 50ms）、`CN` 默认 `DIRECT`（可切 `Proxy` / `REJECT`）。
+* **通用组**：`Proxy`（内含 `Auto`、6 个地区组与全部手动节点）、`Auto`（全部节点自动测速，300 秒一轮、容差 50ms）、`CN`（默认 `DIRECT`，可切 `Proxy` / `REJECT`）。
+* **6 个地区测速组**（`url-test`，300 秒 / 50ms）：`🇭🇰 香港`、`🇯🇵 日本`、`🇰🇷 韩国`、`🇸🇬 新加坡`、`🇺🇸 美国`、`🇹🇼 台湾`。
+* **4 个场景应用组**：
+  * `🤖 AI`（`AI` / `OpenAI`，默认 `🇺🇸 美国`，避开香港防地区封锁）；
+  * `🎬 流媒体`（`YouTube` / `Netflix` / `Disney` / `HBO` / `PrimeVideo` / `Emby` / `Spotify` / `TikTok` / `Bahamut`，默认 `🇸🇬 新加坡`，末项带 `DIRECT`）；
+  * `🎮 游戏下载`（`Steam` / `Epic` / `EA` / `Blizzard` / `Nintendo` / `Xbox` / `UBI` / `Game` / `DownloadCDN_Global`，默认 `Proxy`，大文件下载可一键切 `DIRECT`）；
+  * `💰 金融风控`（`Crypto` / `TronLink` / `PayPal`，默认固定 `🇺🇸 美国`，不放 `Auto` 防频跳 IP 触发风控）。
 
-节点由 Sub-Store 注入，`filter` 正则会把「群 / 剩余流量 / 到期 / 官网」这类机场信息节点剔除；广告规则统一走 `REJECT-DROP`（丢弃不回 RST，减少被探测）。
+节点由 Sub-Store 注入，统一用 `exclude-filter` 剔除「群 / 剩余流量 / 到期 / 官网」这类机场信息节点；广告规则统一走 `REJECT-DROP`（丢弃不回 RST，减少被探测）。
 
 ## DNS / hosts
 

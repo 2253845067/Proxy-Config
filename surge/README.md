@@ -1,8 +1,8 @@
 # Surge
 
-[← 返回总览](../README.md) · 配置文件：`surge.conf`
+[← 返回总览](../README.md) · 主配置：`surge.conf`（入口 `local.conf`） · 精简版：`surge-lite.conf`（入口 `local-lite.conf`）
 
-Surge 配置由本地 `local.conf` 作为入口，按段引用本文件中的远程核心。本文覆盖配置创建、DNS 限制、APNs、测速、广告拦截、规则求值顺序等 Surge 特有细节。
+Surge 配置由本地 `local.conf` 作为入口，按段引用本文件中的远程核心。主配置包含 6 个常用地区组与 4 个场景应用组，并通过隐藏的 `场景-*` `subnet` 组保证连上 `YUQI` 透明代理路由器时所有海外流量统一直连（交给路由器上的 Mihomo 分流，避免双重代理）；如需精简版，可在安装页展开「精简版入口」直接导入 `surge-lite.conf` 并复制 `local-lite.conf`。本文覆盖配置创建、DNS 限制、APNs、测速、广告拦截、规则求值顺序等 Surge 特有细节。
 
 **安装页：[打开 Surge 安装页](https://2253845067.github.io/Proxy-Config/surge/install.html)**（配置导入、`local.conf` 复制和模块安装都在这里）。
 
@@ -24,12 +24,12 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/surge/surge.conf
 3. `local.conf` 通过 `#!include surge.conf` 按段引用刚导入的核心。请让 Surge 配置文件列表中的核心文件名为 `surge.conf`，名称不同时同步修改所有 include 行。`local.conf` 必须作为本地配置创建并粘贴内容，不能通过 URL 导入，否则会变成远程配置。
 4. 将本地配置中 `机场订阅` 的占位串替换为真实订阅 URL，再按需在 `[MITM]` 填入本机证书。此后更新 `surge.conf`，本地订阅和证书仍留在本地配置。
 5. 更新外部资源，确认 `Proxy` / `Auto` 里能看到节点。若你更习惯在 Surge 里单独添加外部资源 / 订阅，也可以不改 `policy-path`，`include-all-proxies=true` 会把这些手动添加的节点一并收进来。组内没有节点时 Surge 可能将组回落成 `DIRECT`（日志里显示 `SUBSTITUTE`），表现为全部直连。
-6. `场景分流` 已将 `YUQI` 设为直连。若要配置第二个路由器，可把 `"WiFi2"` 改为实际 SSID，并在 `[SSID Setting]` 里取消对应模板行的注释、填入路由器 IP。
+6. `场景分流` 及 4 个隐藏的 `场景-*` 组（`subnet` 组，分别对应 `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`）均已将 `SSID:YUQI` 设为直连，确保在家连上 `YUQI` 时全部走路由器上的 Mihomo、不会双重代理。若要配置第二个路由器，同步把这 5 行的 `SSID:WiFi2` 改为实际 SSID（或改用 `ROUTER:` / `BSSID:` 防同名热点误判），并在 `[SSID Setting]` 里取消对应模板行的注释、填入路由器 IP。
 7. 开启 Surge（iOS 用 VPN / 增强模式，Mac 用增强模式或接管系统代理），并在 [工具] 里更新一次规则集与 GeoIP 数据库。
 
 ## DNS
 
-**防泄漏**：配置只写 IP 形式的国内 DoH（`223.5.5.5` / `1.12.12.12` / `223.6.6.6`），**故意不写明文 `dns-server`**，避免 DoH 主机名还要先走一遍明文 bootstrap；并用 `hijack-dns = *:53` 把应用自己发起的明文 DNS 查询交给 Surge。
+**防泄漏**：主解析使用 IP 形式的国内 DoH（`223.5.5.5` / `1.12.12.12` / `223.6.6.6`），无需明文 bootstrap；同时显式配置 `dns-server = 223.5.5.5, 119.29.29.29`（按 Surge 手册，配置加密 DNS 后 `dns-server` 仅用于连通性测试与加密 DNS 失败兜底），避免省略该项时隐式回落到系统（运营商）DNS；并用 `hijack-dns = *:53` 把应用自己发起的明文 DNS 查询交给 Surge。
 
 `encrypted-dns-follow-outbound-mode = false`，因为这三条 DoH 国内可直连，不必再经 `Proxy`，也可避免和节点解析形成循环依赖（代价是 `PROTOCOL,DOH` / `DOQ` 这类规则不会生效，加密 DNS 查询根本不进规则系统）。
 
@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/surge/surge.conf
 
 真要给个别域名换解析器，Surge 的出口是 `[Host]` 的 `server:` 映射，例如 `example.com = server:https://1.1.1.1/dns-query`（只对写死的域名生效，不是按规则分流）。
 
-加密 DNS 失败时 Surge 仍可能回落到系统 DNS（与 Loon 类似）；若必须留明文兜底，可取消配置里 `dns-server` 那一行的注释。另外 Surge 不是 mihomo 那种可精细控制的 fake-ip 模式，只用 `always-real-ip` 保证局域网 / Apple 等域名拿到真实 IP；`read-etc-hosts = false`，本机 hosts 不会改解析结果。
+另外 Surge 不是 mihomo 那种可精细控制的 fake-ip 模式，只用 `always-real-ip` 保证局域网 / Apple 等域名拿到真实 IP；`read-etc-hosts = false`，本机 hosts 不会改解析结果。
 
 ## Tailscale
 
@@ -88,7 +88,7 @@ Tailscale 策略行与 `[Tailscale tailscale]` 段仍来自远程核心；登录
 
 ## 其他关键项
 
-`udp-policy-not-supported-behaviour = reject`（节点不支持 UDP 时直接拒绝，而不是回落到直连）、`allow-wifi-access = false`（不向局域网共享代理）、`ipv6 = false` + `ipv6-vif = auto`。
+`udp-policy-not-supported-behaviour = reject`（节点不支持 UDP 时直接拒绝，而不是回落到直连）、`allow-wifi-access = false`（不向局域网共享代理）、`ipv6 = false` + `ipv6-vif = disabled`（关闭 IPv6 时同步停用 IPv6 虚拟接口，避免多余开销）。
 
 局域网流量由 `skip-proxy` 与 `[Rule]` 的私网规则兜住，`skip-proxy` 已连带写上 IPv6 的 `fc00::/7` / `fe80::/10`——现在 `ipv6 = false` 用不上，将来开 IPv6 时不用再改这一行。
 
@@ -133,7 +133,10 @@ APNs 域名规则走 `场景分流`，优先于 `AppleCN`；已知 IPv4 / IPv6 �
 
 `read-etc-hosts` 只在 Mac 生效，`allow-wifi-access` / `all-hybrid` 只在 iOS 生效，另一端会直接忽略、不会报错，所以不要为了"两端通用"删掉它们。`icon-url` 需要 Surge Mac 6.5.0+，旧版本只是不显示图标。
 
-**规则集刷新**：当前 46 个外部规则集使用 Surge 默认 `update-interval`（86400 秒，即 24 小时），与 Repcz/Tool 每日重建节奏一致。Surge 会缓存已下载版本，单次更新失败通常继续使用缓存；首次导入或清空缓存后，应在「工具」确认 46 个规则集均下载成功。\n\n## GeoIP / ASN\n
+**规则集刷新**：当前 46 个外部规则集使用 Surge 默认 `update-interval`（86400 秒，即 24 小时），与 Repcz/Tool 每日重建节奏一致。Surge 会缓存已下载版本，单次更新失败通常继续使用缓存；首次导入或清空缓存后，应在「工具」确认 46 个规则集均下载成功。
+
+## GeoIP / ASN
+
 `GEOIP,CN` 使用 `geoip-maxmind-url` 指向的 Loyalsoldier 国家库（经 `gh-proxy.com` 中转）。
 
 `ChinaASN`（`IP-ASN`）用的是 Surge **自带**的 GeoLite2 ASN 库，只随 App 更新，配置里没有像 Egern `asn_db_url` 那样的更换入口——这是 Surge 的能力边界，不是漏配。库过旧时部分国内 IP 可能被误走代理，优先升级 Surge。
@@ -206,7 +209,7 @@ APNs 域名规则走 `场景分流`，优先于 `AppleCN`；已知 IPv4 / IPv6 �
 
 模块地址前缀是 `https://gh-proxy.com/https://raw.githubusercontent.com/QingRex/LoonKissSurge/main/Surge/`，镜像失效时把前缀去掉、改用 GitHub 原始地址 `https://raw.githubusercontent.com/QingRex/LoonKissSurge/main/Surge/`。
 
-**`DNS防泄露` 是唯一一个转换后为空的模块**：主目录和 `Beta/` 两个版本下载下来都只有 `#!name` / `#!desc` 之类的元数据，没有任何 `[Rule]` / `[URL Rewrite]` / `[Script]` 段，装了等于没装（原插件写的是 Loon 自己那套 DNS 参数，转换器映射不到 Surge）。Surge 这边的防泄漏本来就由 `surge.conf` 自己做——只写 IP 形式的国内 DoH、不写明文 `dns-server`、`hijack-dns = *:53`，见上面的 [DNS](#dns) 节，不需要模块配合。这一条留着只为和 `loon/loon.lcf` 对齐，嫌碍事可以不装。
+**`DNS防泄露` 是唯一一个转换后为空的模块**：主目录和 `Beta/` 两个版本下载下来都只有 `#!name` / `#!desc` 之类的元数据，没有任何 `[Rule]` / `[URL Rewrite]` / `[Script]` 段，装了等于没装（原插件写的是 Loon 自己那套 DNS 参数，转换器映射不到 Surge）。Surge 这边的防泄漏本来就由 `surge.conf` 自己做——主解析走 IP 形式的国内 DoH、显式指定国内公共 `dns-server` 兜底避免回落运营商 DNS、`hijack-dns = *:53`，见上面的 [DNS](#dns) 节，不需要模块配合。这一条留着只为和 `loon/loon.lcf` 对齐，嫌碍事可以不装。
 
 ### 天气模块（不走 LoonKissSurge，用上游官方地址）
 

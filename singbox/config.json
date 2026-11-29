@@ -140,15 +140,98 @@
     {
       "type": "selector",
       "tag": "Proxy",
-      "outbounds": ["Auto"],
+      "outbounds": ["Auto", "🇭🇰 香港", "🇯🇵 日本", "🇰🇷 韩国", "🇸🇬 新加坡", "🇺🇸 美国", "🇹🇼 台湾"],
       "providers": ["airport"],
       "default": "Auto"
+    },
+    {
+      "type": "selector",
+      "tag": "🤖 AI",
+      "outbounds": ["🇺🇸 美国", "🇯🇵 日本", "🇰🇷 韩国", "🇸🇬 新加坡", "🇹🇼 台湾", "Proxy"],
+      "default": "🇺🇸 美国"
+    },
+    {
+      "type": "selector",
+      "tag": "🎬 流媒体",
+      "outbounds": ["🇸🇬 新加坡", "🇯🇵 日本", "🇰🇷 韩国", "🇺🇸 美国", "🇹🇼 台湾", "🇭🇰 香港", "Proxy", "direct"],
+      "default": "🇸🇬 新加坡"
+    },
+    {
+      "type": "selector",
+      "tag": "🎮 游戏下载",
+      "outbounds": ["Proxy", "direct", "🇭🇰 香港", "🇯🇵 日本", "🇰🇷 韩国", "🇸🇬 新加坡", "🇺🇸 美国"],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "💰 金融风控",
+      "outbounds": ["🇺🇸 美国", "🇸🇬 新加坡", "🇯🇵 日本", "🇰🇷 韩国", "🇹🇼 台湾", "🇭🇰 香港", "Proxy"],
+      "default": "🇺🇸 美国"
     },
     {
       "type": "urltest",
       "tag": "Auto",
       "providers": ["airport"],
-      "use_all_providers": true,
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇭🇰 香港",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\\s?kong)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇯🇵 日本",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇰🇷 韩国",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇸🇬 新加坡",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇺🇸 美国",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\\s?states|america|los\\s?angeles|san\\s?jose)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇹🇼 台湾",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z]))",
       "url": "https://www.gstatic.com/generate_204",
       "interval": "5m",
       "tolerance": 50,
@@ -173,13 +256,13 @@
   "route": {
     "auto_detect_interface": true,
     "default_domain_resolver": "cn",
+    "default_http_client": "download",
     "rule_set": [
       {
         "tag": "Reject",
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Reject.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -187,7 +270,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Ads_AWAvenue.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -195,7 +277,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Lan.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -203,7 +284,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Direct.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -211,7 +291,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/WeChat.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -219,7 +298,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Bilibili.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -227,7 +305,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/AppleCN.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -235,7 +312,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/OneDrive.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -243,7 +319,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/DownloadCDN_CN.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -251,7 +326,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/ChinaDomain.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -259,7 +333,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/ChinaIP.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -267,7 +340,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/AI.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -275,7 +347,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/OpenAI.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -283,7 +354,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Telegram.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -291,7 +361,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Twitter.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -299,7 +368,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Facebook.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -307,7 +375,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Instagram.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -315,7 +382,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/TikTok.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -323,7 +389,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Reddit.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -331,7 +396,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Google.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -339,7 +403,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Github.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -347,7 +410,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Microsoft.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -355,7 +417,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/YouTube.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -363,7 +424,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Netflix.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -371,7 +431,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Disney.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -379,7 +438,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/HBO.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -387,7 +445,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/PrimeVideo.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -395,7 +452,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Emby.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -403,7 +459,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Spotify.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -411,7 +466,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Bahamut.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -419,7 +473,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Steam.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -427,7 +480,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Epic.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -435,7 +487,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/EA.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -443,7 +494,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Blizzard.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -451,7 +501,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Nintendo.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -459,7 +508,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Xbox.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -467,7 +515,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/UBI.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -475,7 +522,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Game.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -483,7 +529,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Crypto.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -491,7 +536,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/TronLink.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -499,7 +543,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/PayPal.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -507,7 +550,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Cloudflare.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -515,7 +557,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/DownloadCDN_Global.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -523,7 +564,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/AppleServers.srs",
-        "http_client": "download",
         "update_interval": "1d"
       },
       {
@@ -531,7 +571,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://ghfast.top/https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Proxy.srs",
-        "http_client": "download",
         "update_interval": "1d"
       }
     ],
@@ -558,6 +597,11 @@
         "outbound": "direct"
       },
       {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
         "network": "udp",
         "port": 443,
         "action": "reject"
@@ -573,7 +617,27 @@
         "outbound": "CN"
       },
       {
-        "rule_set": ["AI", "OpenAI", "Telegram", "Twitter", "Facebook", "Instagram", "TikTok", "Reddit", "Google", "Github", "Microsoft", "YouTube", "Netflix", "Disney", "HBO", "PrimeVideo", "Emby", "Spotify", "Bahamut", "Steam", "Epic", "EA", "Blizzard", "Nintendo", "Xbox", "UBI", "Game", "Crypto", "TronLink", "PayPal", "Cloudflare", "DownloadCDN_Global", "AppleServers", "ProxyAll"],
+        "rule_set": ["AI", "OpenAI"],
+        "action": "route",
+        "outbound": "🤖 AI"
+      },
+      {
+        "rule_set": ["YouTube", "Netflix", "Disney", "HBO", "PrimeVideo", "Emby", "Spotify", "TikTok", "Bahamut"],
+        "action": "route",
+        "outbound": "🎬 流媒体"
+      },
+      {
+        "rule_set": ["Steam", "Epic", "EA", "Blizzard", "Nintendo", "Xbox", "UBI", "Game", "DownloadCDN_Global"],
+        "action": "route",
+        "outbound": "🎮 游戏下载"
+      },
+      {
+        "rule_set": ["Crypto", "TronLink", "PayPal"],
+        "action": "route",
+        "outbound": "💰 金融风控"
+      },
+      {
+        "rule_set": ["Telegram", "Twitter", "Facebook", "Instagram", "Reddit", "Google", "Github", "Microsoft", "Cloudflare", "AppleServers", "ProxyAll"],
         "action": "route",
         "outbound": "Proxy"
       },

@@ -1,10 +1,11 @@
-# Loon 完整配置；导入与使用说明见 README。
+# Loon 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / WiFi2 时均由 场景-* 组走 DIRECT）。
+# 如需精简版请用同目录的 loon-lite.lcf；导入与使用说明见 README。
 
 [General]
-# IPv6 解析模式：dual = DNS 同时查 A/AAAA；只想省事、避免半开 IPv6 拖慢解析可改 prefer-v4
-ip-mode = dual
-# IPv6 虚拟接口：auto 由 Loon 按当前网络决定是否创建，网络不支持 IPv6 时不会硬开导致启动变慢
-ipv6-vif = auto
+# IPv6 解析模式：v4-only 仅用 IPv4，不查 AAAA 并拒绝 IPv6 连接，与其余四端关闭 IPv6 保持一致
+ip-mode = v4-only
+# IPv6 虚拟接口：off 同步关闭 IPv6 VIF（官方取值：off / auto / always），将来开启 IPv6 时与 ip-mode 一起改回
+ipv6-vif = off
 # 以下域名不走 Fake IP（Apple 推送、热点与局域网域名依赖真实 IP）
 # *.lan / *.local / *.arpa 必须保留真实 IP，否则本地设备（路由器、NAS、打印机）域名会被解析成 Fake IP
 real-ip = *.apple.com,*.icloud.com,*.lan,*.local,*.arpa
@@ -55,18 +56,43 @@ bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,1
 
 [Remote Filter]
 AllNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*$"
+HKNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z])).*$"
+JPNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z])).*$"
+KRNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z])).*$"
+SGNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z])).*$"
+USNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z])).*$"
+TWNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z])).*$"
 
 [Proxy Group]
-# ── Proxy ──
-Proxy = select,Auto,AllNodes,DIRECT,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
+# ── 通用主策略 ──
+Proxy = select,Auto,🇭🇰 香港,🇯🇵 日本,🇰🇷 韩国,🇸🇬 新加坡,🇺🇸 美国,🇹🇼 台湾,AllNodes,DIRECT,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
+
+# ── 场景应用组（外出/非透明代理网络时生效；连上 YUQI / WiFi2 时由下方 场景-* 组统一走 DIRECT）──
+🤖 AI = select,🇺🇸 美国,🇯🇵 日本,🇰🇷 韩国,🇸🇬 新加坡,🇹🇼 台湾,Proxy,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png
+🎬 流媒体 = select,🇸🇬 新加坡,🇯🇵 日本,🇰🇷 韩国,🇺🇸 美国,🇹🇼 台湾,🇭🇰 香港,Proxy,DIRECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
+🎮 游戏下载 = select,Proxy,DIRECT,🇭🇰 香港,🇯🇵 日本,🇰🇷 韩国,🇸🇬 新加坡,🇺🇸 美国,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png
+💰 金融风控 = select,🇺🇸 美国,🇸🇬 新加坡,🇯🇵 日本,🇰🇷 韩国,🇹🇼 台湾,🇭🇰 香港,Proxy,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png
+
+# ── 自动测速与地区组 ──
 Auto = url-test,AllNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+🇭🇰 香港 = url-test,HKNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
+🇯🇵 日本 = url-test,JPNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
+🇰🇷 韩国 = url-test,KRNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
+🇸🇬 新加坡 = url-test,SGNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
+🇺🇸 美国 = url-test,USNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+🇹🇼 台湾 = url-test,TWNodes,interval = 300,tolerance = 50,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
 
 # ── CN ──
 CN = select,DIRECT,Proxy,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png
 
-# ── WiFi 分流（透明代理路由器环境自动直连）──
-# 有多个透明代理路由器 WiFi 时，继续追加 "SSID"=DIRECT；普通 WiFi 无需列出（自动走 default）
+# ── WiFi 分流（透明代理路由器环境自动直连，交给 YUQI 路由器上的 Mihomo 分流，避免双重代理）──
+# 有多个透明代理路由器 WiFi 时，在以下 5 行同步追加 "SSID"=DIRECT；普通 WiFi 无需列出（自动走 default）
+# 注：Loon 不支持策略组 hidden 属性，4 个 场景-* 组统一放在列表末尾保持首页清爽
 场景分流 = ssid, default=Proxy, cellular=Proxy, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-AI = ssid, default=🤖 AI, cellular=🤖 AI, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-流媒体 = ssid, default=🎬 流媒体, cellular=🎬 流媒体, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-游戏下载 = ssid, default=🎮 游戏下载, cellular=🎮 游戏下载, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-金融风控 = ssid, default=💰 金融风控, cellular=💰 金融风控, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
 
 [Rule]
 # ── 强制走 CN ──
@@ -101,8 +127,9 @@ IP-CIDR6,2a01:b740:a42::/48,场景分流,no-resolve
 # ── 掐断 QUIC，让浏览器回落到 TCP（与 mihomo 配置一致）──
 AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 
-# 仅对已有 IP 地址做 GEOIP 判断，避免为未知域名额外发起系统 DNS 查询
-GEOIP,CN,CN,no-resolve
+# 注意：不要在本地 [Rule] 写 GEOIP,CN——Loon 本地 [Rule] 优先于 [Remote Rule]，
+# 写在这里会让纯 IP 国内连接直接绕过 [Remote Rule] 里的 Reject / Ads_AWAvenue / Lan / Direct；
+# 国内 IP 兜底已由 [Remote Rule] 末尾的 ChinaASN / ChinaIP 承担。
 FINAL,场景分流
 
 [Remote Rule]
@@ -122,44 +149,51 @@ https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/A
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OneDrive.list, policy=CN, tag=OneDrive, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_CN.list, policy=CN, tag=DownloadCDN_CN, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaDomain.list, policy=CN, tag=ChinaDomain, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaASN.list, policy=CN, tag=ChinaASN, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=CN, tag=ChinaIP, enabled=true
 
-# ── Proxy（走 场景分流）──
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=场景分流, tag=AI, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=场景分流, tag=OpenAI, enabled=true
+# ── 场景应用与海外代理（连上 YUQI / WiFi2 时均由 场景-* / 场景分流 走 DIRECT）──
+# ── AI ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=场景-AI, tag=AI, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=场景-AI, tag=OpenAI, enabled=true
+# ── 流媒体 ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/YouTube.list, policy=场景-流媒体, tag=YouTube, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Netflix.list, policy=场景-流媒体, tag=Netflix, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Disney.list, policy=场景-流媒体, tag=Disney, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/HBO.list, policy=场景-流媒体, tag=HBO, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PrimeVideo.list, policy=场景-流媒体, tag=PrimeVideo, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Emby.list, policy=场景-流媒体, tag=Emby, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Spotify.list, policy=场景-流媒体, tag=Spotify, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TikTok.list, policy=场景-流媒体, tag=TikTok, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Bahamut.list, policy=场景-流媒体, tag=Bahamut, enabled=true
+# ── 游戏下载 ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Steam.list, policy=场景-游戏下载, tag=Steam, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Epic.list, policy=场景-游戏下载, tag=Epic, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/EA.list, policy=场景-游戏下载, tag=EA, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Blizzard.list, policy=场景-游戏下载, tag=Blizzard, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Nintendo.list, policy=场景-游戏下载, tag=Nintendo, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Xbox.list, policy=场景-游戏下载, tag=Xbox, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/UBI.list, policy=场景-游戏下载, tag=UBI, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Game.list, policy=场景-游戏下载, tag=Game, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_Global.list, policy=场景-游戏下载, tag=DownloadCDN_Global, enabled=true
+# ── 金融风控 ──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Crypto.list, policy=场景-金融风控, tag=Crypto, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TronLink.list, policy=场景-金融风控, tag=TronLink, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PayPal.list, policy=场景-金融风控, tag=PayPal, enabled=true
+# ── 通用代理 ──
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Telegram.list, policy=场景分流, tag=Telegram, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Twitter.list, policy=场景分流, tag=Twitter, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Facebook.list, policy=场景分流, tag=Facebook, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Instagram.list, policy=场景分流, tag=Instagram, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TikTok.list, policy=场景分流, tag=TikTok, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Reddit.list, policy=场景分流, tag=Reddit, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Google.list, policy=场景分流, tag=Google, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Github.list, policy=场景分流, tag=Github, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Microsoft.list, policy=场景分流, tag=Microsoft, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/YouTube.list, policy=场景分流, tag=YouTube, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Netflix.list, policy=场景分流, tag=Netflix, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Disney.list, policy=场景分流, tag=Disney, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/HBO.list, policy=场景分流, tag=HBO, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PrimeVideo.list, policy=场景分流, tag=PrimeVideo, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Emby.list, policy=场景分流, tag=Emby, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Spotify.list, policy=场景分流, tag=Spotify, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Bahamut.list, policy=场景分流, tag=Bahamut, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Steam.list, policy=场景分流, tag=Steam, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Epic.list, policy=场景分流, tag=Epic, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/EA.list, policy=场景分流, tag=EA, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Blizzard.list, policy=场景分流, tag=Blizzard, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Nintendo.list, policy=场景分流, tag=Nintendo, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Xbox.list, policy=场景分流, tag=Xbox, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/UBI.list, policy=场景分流, tag=UBI, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Game.list, policy=场景分流, tag=Game, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Crypto.list, policy=场景分流, tag=Crypto, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TronLink.list, policy=场景分流, tag=TronLink, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PayPal.list, policy=场景分流, tag=PayPal, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Cloudflare.list, policy=场景分流, tag=Cloudflare, enabled=true
-https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_Global.list, policy=场景分流, tag=DownloadCDN_Global, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AppleServers.list, policy=场景分流, tag=AppleServers, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Proxy.list, policy=场景分流, tag=Proxy, enabled=true
+
+# ── CN IP 兜底（置于海外规则之后，避免纯 IP 海外流量或未命中域名被提前截走）──
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaASN.list, policy=CN, tag=ChinaASN, enabled=true
+https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=CN, tag=ChinaIP, enabled=true
 
 [Host]
 # 每个透明代理路由器 WiFi 一行，IP 填各自路由器管理 IP
