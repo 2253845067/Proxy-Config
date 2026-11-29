@@ -140,32 +140,35 @@
     {
       "type": "selector",
       "tag": "Proxy",
-      "outbounds": ["Auto", "🇭🇰 香港", "🇯🇵 日本", "🇰🇷 韩国", "🇸🇬 新加坡", "🇺🇸 美国", "🇹🇼 台湾"],
+      "outbounds": ["Auto", "🇭🇰 香港", "🇺🇸 美国", "🇯🇵 日本", "🇨🇳 台湾", "🇰🇷 韩国", "🇸🇬 新加坡"],
       "providers": ["airport"],
       "default": "Auto"
     },
     {
       "type": "selector",
       "tag": "🤖 AI",
-      "outbounds": ["🇺🇸 美国", "🇯🇵 日本", "🇰🇷 韩国", "🇸🇬 新加坡", "🇹🇼 台湾", "Proxy"],
+      "outbounds": ["🇺🇸 美国", "🇯🇵 日本", "🇨🇳 台湾", "🇰🇷 韩国", "🇸🇬 新加坡", "Proxy"],
+      "providers": ["airport"],
       "default": "🇺🇸 美国"
     },
     {
       "type": "selector",
       "tag": "🎬 流媒体",
-      "outbounds": ["🇸🇬 新加坡", "🇯🇵 日本", "🇰🇷 韩国", "🇺🇸 美国", "🇹🇼 台湾", "🇭🇰 香港", "Proxy", "direct"],
-      "default": "🇸🇬 新加坡"
+      "outbounds": ["Proxy", "🇭🇰 香港", "🇺🇸 美国", "🇯🇵 日本", "🇨🇳 台湾", "🇰🇷 韩国", "🇸🇬 新加坡", "direct"],
+      "providers": ["airport"],
+      "default": "Proxy"
     },
     {
       "type": "selector",
       "tag": "🎮 游戏下载",
-      "outbounds": ["Proxy", "direct", "🇭🇰 香港", "🇯🇵 日本", "🇰🇷 韩国", "🇸🇬 新加坡", "🇺🇸 美国"],
+      "outbounds": ["Proxy", "direct", "🇭🇰 香港", "🇺🇸 美国", "🇯🇵 日本", "🇨🇳 台湾", "🇰🇷 韩国", "🇸🇬 新加坡"],
       "default": "Proxy"
     },
     {
       "type": "selector",
       "tag": "💰 金融风控",
-      "outbounds": ["🇺🇸 美国", "🇸🇬 新加坡", "🇯🇵 日本", "🇰🇷 韩国", "🇹🇼 台湾", "🇭🇰 香港", "Proxy"],
+      "outbounds": ["🇺🇸 美国", "🇭🇰 香港", "🇯🇵 日本", "🇨🇳 台湾", "🇰🇷 韩国", "🇸🇬 新加坡", "Proxy"],
+      "providers": ["airport"],
       "default": "🇺🇸 美国"
     },
     {
@@ -183,38 +186,8 @@
       "providers": ["airport"],
       "include": "(?i)(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\\s?kong)(?:$|[^a-z]))",
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "5m",
-      "tolerance": 50,
-      "interrupt_exist_connections": true
-    },
-    {
-      "type": "urltest",
-      "tag": "🇯🇵 日本",
-      "providers": ["airport"],
-      "include": "(?i)(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z]))",
-      "url": "https://www.gstatic.com/generate_204",
-      "interval": "5m",
-      "tolerance": 50,
-      "interrupt_exist_connections": true
-    },
-    {
-      "type": "urltest",
-      "tag": "🇰🇷 韩国",
-      "providers": ["airport"],
-      "include": "(?i)(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z]))",
-      "url": "https://www.gstatic.com/generate_204",
-      "interval": "5m",
-      "tolerance": 50,
-      "interrupt_exist_connections": true
-    },
-    {
-      "type": "urltest",
-      "tag": "🇸🇬 新加坡",
-      "providers": ["airport"],
-      "include": "(?i)(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z]))",
-      "url": "https://www.gstatic.com/generate_204",
-      "interval": "5m",
-      "tolerance": 50,
+      "interval": "30m",
+      "tolerance": 150,
       "interrupt_exist_connections": true
     },
     {
@@ -223,18 +196,48 @@
       "providers": ["airport"],
       "include": "(?i)(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\\s?states|america|los\\s?angeles|san\\s?jose)(?:$|[^a-z]))",
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "5m",
-      "tolerance": 50,
+      "interval": "30m",
+      "tolerance": 150,
       "interrupt_exist_connections": true
     },
     {
       "type": "urltest",
-      "tag": "🇹🇼 台湾",
+      "tag": "🇯🇵 日本",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "30m",
+      "tolerance": 150,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇨🇳 台湾",
       "providers": ["airport"],
       "include": "(?i)(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z]))",
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "5m",
-      "tolerance": 50,
+      "interval": "30m",
+      "tolerance": 150,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇰🇷 韩国",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "30m",
+      "tolerance": 150,
+      "interrupt_exist_connections": true
+    },
+    {
+      "type": "urltest",
+      "tag": "🇸🇬 新加坡",
+      "providers": ["airport"],
+      "include": "(?i)(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z]))",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "30m",
+      "tolerance": 150,
       "interrupt_exist_connections": true
     },
     {

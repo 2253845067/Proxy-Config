@@ -49,7 +49,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/egern/egern.yaml
 
 `场景` 以及 4 个隐藏的 `场景-*`（`场景-AI` / `场景-流媒体` / `场景-游戏下载` / `场景-金融风控`）共用 YAML 锚点 `*SceneDirectRules`：连上 `YUQI` 或模板 SSID `WiFi2` 时全部走 `DIRECT`（交给 `YUQI` 路由器上的 Mihomo 分流，避免双重代理），其他网络分别走 `Proxy` / `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`。增删透明代理 Wi-Fi 只需改 `场景` 组里的 `rules` 一处，四个隐藏组自动联动。
 
-6 个地区测速组（`🇭🇰 香港` / `🇯🇵 日本` / `🇰🇷 韩国` / `🇸🇬 新加坡` / `🇺🇸 美国` / `🇹🇼 台湾`）均通过 `flatten: true` 复用 `机场订阅`，不重复拉取订阅链接。`close_connections_on_policy_change: true` 会在策略切换时断开旧连接，使切换及时生效。
+6 个地区测速组（`🇭🇰 香港` / `🇺🇸 美国` / `🇯🇵 日本` / `🇨🇳 台湾` / `🇰🇷 韩国` / `🇸🇬 新加坡`）均通过 `flatten: true` 复用 `机场订阅`，不重复拉取订阅链接。`close_connections_on_policy_change: true` 会在策略切换时断开旧连接，使切换及时生效。
 
 ## 局域网排除
 
@@ -108,9 +108,9 @@ Egern 不是用规则拦截，而是 `block_quic: true`——全局一份，以�
 
 ## 订阅与过滤
 
-订阅 URL 只在 `机场订阅` 的 `urls` 里写一次（带 YAML 锚点 `&SubURL`），`Proxy` 用 `*SubURL` 复用，**占位串只需要改一处**。
+订阅 URL 只在 `机场订阅` 的 `urls` 里写一次（带 YAML 锚点 `&SubURL`），`Proxy` 以及主配置里的 `🤖 AI` / `🎬 流媒体` / `💰 金融风控` 均用 `*SubURL` 复用，**占位串只需要改一处**（这 3 个场景组可直接点选单个固定节点，彻底避免 IP 跳变）。
 
-`filter` 正则与其余三端同一套，用来剔除机场信息节点，两个组共用同一份（锚点 `&FilterAll`）。`机场订阅` 设了 `hidden: true`，只作为订阅入口，不在首页策略列表里显示。
+`filter` 正则与其余四端同一套，用来剔除机场信息节点（锚点 `&FilterAll`）。`机场订阅` 设了 `hidden: true`，只作为订阅入口，不在首页策略列表里显示；6 个地区测速组使用 `interval: 1800` / `tolerance: 150` 大容差，减少网络轻微波动导致的无效切换。
 
 `Proxy` 自己也会按 `update_interval` 拉一次订阅（同一间隔、同一份），所以订阅实际被请求两次；这是为了拿到「Auto 在前、节点在后」的顺序——官方文档保证 `urls` 与 `policies` 混用时订阅节点排在静态子策略之后并按名称去重。
 

@@ -34,11 +34,11 @@ WARNINGS: list[str] = []
 
 REGION_SAMPLES: dict[str, list[str]] = {
     "🇭🇰 香港": ["🇭🇰 01", "香港 IEPL", "HK01", "Hong Kong 02", "深港专线"],
+    "🇺🇸 美国": ["🇺🇸 01", "美国 01", "洛杉矶 02", "US01", "USA-01", "United States"],
     "🇯🇵 日本": ["🇯🇵 01", "日本 01", "东京 02", "JP-01", "Japan Tokyo", "Osaka-01"],
+    "🇨🇳 台湾": ["🇹🇼 01", "台湾 01", "臺灣 02", "台北 01", "TW01", "Taiwan"],
     "🇰🇷 韩国": ["🇰🇷 01", "韩国 01", "韓國 02", "首尔 01", "KR01", "Korea Seoul"],
     "🇸🇬 新加坡": ["🇸🇬 01", "新加坡 01", "狮城 02", "SG-01", "Singapore 03"],
-    "🇺🇸 美国": ["🇺🇸 01", "美国 01", "洛杉矶 02", "US01", "USA-01", "United States"],
-    "🇹🇼 台湾": ["🇹🇼 01", "台湾 01", "臺灣 02", "台北 01", "TW01", "Taiwan"],
 }
 REGION_NEGATIVES = [
     "AUS 01",
@@ -181,7 +181,12 @@ def check_mihomo(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
+        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+            if not groups[app].get("include-all"):
+                fail(f"{rel}: 策略组 {app} 缺少 include-all: true（无法直接锁单节点）")
         for rname, samples in REGION_SAMPLES.items():
+            if groups[rname].get("interval") != 1800 or groups[rname].get("tolerance") != 150:
+                fail(f"{rel}: 地区组 {rname} 应为 interval=1800 / tolerance=150")
             pat = groups[rname].get("filter", "")
             for s in samples:
                 if not re.search(pat, s):
@@ -233,7 +238,12 @@ def check_singbox(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in outbounds:
                 fail(f"{rel}: 缺少出站组 {grp}")
+        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+            if outbounds[app].get("providers") != ["airport"]:
+                fail(f"{rel}: 出站组 {app} 缺少 providers: [airport]（无法直接锁单节点）")
         for rname, samples in REGION_SAMPLES.items():
+            if outbounds[rname].get("interval") != "30m" or outbounds[rname].get("tolerance") != 150:
+                fail(f"{rel}: 地区组 {rname} 应为 interval=30m / tolerance=150")
             pat = outbounds[rname].get("include", "")
             if "(?!" in pat or "(?<" in pat:
                 fail(f"{rel}: {rname} 正则包含 RE2 不支持的环视语法")
@@ -295,7 +305,12 @@ def check_egern(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
+        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+            if not groups[app][1].get("urls"):
+                fail(f"{rel}: 策略组 {app} 缺少 urls 复用（无法直接锁单节点）")
         for rname, samples in REGION_SAMPLES.items():
+            if groups[rname][1].get("interval") != 1800 or groups[rname][1].get("tolerance") != 150:
+                fail(f"{rel}: 地区组 {rname} 应为 interval=1800 / tolerance=150")
             pat = groups[rname][1].get("filter", "")
             for s in samples:
                 if not re.search(pat, s):
@@ -368,7 +383,13 @@ def check_surge(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
+        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+            rhs = groups[app][1]
+            if "include-other-group=机场订阅" not in rhs or "Tailscale" not in rhs:
+                fail(f"{rel}: 策略组 {app} 缺少单节点引入或 Tailscale 排除")
         for rname, samples in REGION_SAMPLES.items():
+            if "interval=1800" not in groups[rname][1] or "tolerance=150" not in groups[rname][1]:
+                fail(f"{rel}: 地区组 {rname} 应为 interval=1800 / tolerance=150")
             m = re.search(r"policy-regex-filter=([^,\n]+)", groups[rname][1])
             if not m:
                 fail(f"{rel}: 地区组 {rname} 缺少 policy-regex-filter")
@@ -445,16 +466,21 @@ def check_loon(rel: str, is_lite: bool) -> tuple[set[str], str]:
     if not is_lite:
         region_to_filter = {
             "🇭🇰 香港": "HKNodes",
+            "🇺🇸 美国": "USNodes",
             "🇯🇵 日本": "JPNodes",
+            "🇨🇳 台湾": "TWNodes",
             "🇰🇷 韩国": "KRNodes",
             "🇸🇬 新加坡": "SGNodes",
-            "🇺🇸 美国": "USNodes",
-            "🇹🇼 台湾": "TWNodes",
         }
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
+        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+            if "AllNodes" not in groups[app][1]:
+                fail(f"{rel}: 策略组 {app} 缺少 AllNodes（无法直接锁单节点）")
         for rname, fkey in region_to_filter.items():
+            if "interval = 1800" not in groups[rname][1] or "tolerance = 150" not in groups[rname][1]:
+                fail(f"{rel}: 地区组 {rname} 应为 interval = 1800 / tolerance = 150")
             pat = filters.get(fkey, "")
             if not pat:
                 fail(f"{rel}: 缺少 Remote Filter {fkey}")

@@ -28,12 +28,12 @@ https://gh-proxy.com/https://raw.githubusercontent.com/2253845067/Proxy-Config/m
 ## 策略组
 
 * **通用组**：`Proxy`（内含 `Auto`、6 个地区组与全部手动节点）、`Auto`（全部节点自动测速，300 秒一轮、容差 50ms）、`CN`（默认 `DIRECT`，可切 `Proxy` / `REJECT`）。
-* **6 个地区测速组**（`url-test`，300 秒 / 50ms）：`🇭🇰 香港`、`🇯🇵 日本`、`🇰🇷 韩国`、`🇸🇬 新加坡`、`🇺🇸 美国`、`🇹🇼 台湾`。
+* **6 个地区测速组**（`url-test`，1800 秒 / 150ms 大容差防频繁跳 IP）：`🇭🇰 香港`、`🇺🇸 美国`、`🇯🇵 日本`、`🇨🇳 台湾`、`🇰🇷 韩国`、`🇸🇬 新加坡`。
 * **4 个场景应用组**：
-  * `🤖 AI`（`AI` / `OpenAI`，默认 `🇺🇸 美国`，避开香港防地区封锁）；
-  * `🎬 流媒体`（`YouTube` / `Netflix` / `Disney` / `HBO` / `PrimeVideo` / `Emby` / `Spotify` / `TikTok` / `Bahamut`，默认 `🇸🇬 新加坡`，末项带 `DIRECT`）；
+  * `🤖 AI`（`AI` / `OpenAI`，默认 `🇺🇸 美国`，避开香港防地区封锁；含全部单节点，可直接锁死单个稳定 IP）；
+  * `🎬 流媒体`（`YouTube` / `Netflix` / `Disney` / `HBO` / `PrimeVideo` / `Emby` / `Spotify` / `TikTok` / `Bahamut`，默认 `Proxy`，末项带 `DIRECT`；含全部单节点，方便挑解锁/低倍率节点）；
   * `🎮 游戏下载`（`Steam` / `Epic` / `EA` / `Blizzard` / `Nintendo` / `Xbox` / `UBI` / `Game` / `DownloadCDN_Global`，默认 `Proxy`，大文件下载可一键切 `DIRECT`）；
-  * `💰 金融风控`（`Crypto` / `TronLink` / `PayPal`，默认固定 `🇺🇸 美国`，不放 `Auto` 防频跳 IP 触发风控）。
+  * `💰 金融风控`（`Crypto` / `TronLink` / `PayPal`，默认 `🇺🇸 美国`，不放 `Auto`；含全部单节点，强烈建议直接点选单个稳节点彻底防 IP 跳变触发风控）。
 
 节点由 Sub-Store 注入，统一用 `exclude-filter` 剔除「群 / 剩余流量 / 到期 / 官网」这类机场信息节点；广告规则统一走 `REJECT-DROP`（丢弃不回 RST，减少被探测）。
 

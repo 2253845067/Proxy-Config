@@ -168,42 +168,48 @@ policy_groups:
       policies:
         - Auto
         - 🇭🇰 香港
+        - 🇺🇸 美国
         - 🇯🇵 日本
+        - 🇨🇳 台湾
         - 🇰🇷 韩国
         - 🇸🇬 新加坡
-        - 🇺🇸 美国
-        - 🇹🇼 台湾
       urls: *SubURL                       # 与 机场订阅 共用锚点，不用改两处
       filter: *FilterAll
       block_quic: true
       update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
 
-  # ── 场景应用组 ──
+  # ── 场景应用组（AI / 流媒体 / 金融风控复用 *SubURL 收纳全部节点，可直接锁单个稳节点防跳 IP）──
   - select:
       name: 🤖 AI
       policies:
         - 🇺🇸 美国
         - 🇯🇵 日本
+        - 🇨🇳 台湾
         - 🇰🇷 韩国
         - 🇸🇬 新加坡
-        - 🇹🇼 台湾
         - Proxy
+      urls: *SubURL
+      filter: *FilterAll
       block_quic: true
+      update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png"
 
   - select:
       name: 🎬 流媒体
       policies:
-        - 🇸🇬 新加坡
-        - 🇯🇵 日本
-        - 🇰🇷 韩国
-        - 🇺🇸 美国
-        - 🇹🇼 台湾
-        - 🇭🇰 香港
         - Proxy
+        - 🇭🇰 香港
+        - 🇺🇸 美国
+        - 🇯🇵 日本
+        - 🇨🇳 台湾
+        - 🇰🇷 韩国
+        - 🇸🇬 新加坡
         - DIRECT
+      urls: *SubURL
+      filter: *FilterAll
       block_quic: true
+      update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png"
 
   - select:
@@ -212,10 +218,11 @@ policy_groups:
         - Proxy
         - DIRECT
         - 🇭🇰 香港
+        - 🇺🇸 美国
         - 🇯🇵 日本
+        - 🇨🇳 台湾
         - 🇰🇷 韩国
         - 🇸🇬 新加坡
-        - 🇺🇸 美国
       block_quic: true
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png"
 
@@ -223,16 +230,19 @@ policy_groups:
       name: 💰 金融风控
       policies:
         - 🇺🇸 美国
-        - 🇸🇬 新加坡
-        - 🇯🇵 日本
-        - 🇰🇷 韩国
-        - 🇹🇼 台湾
         - 🇭🇰 香港
+        - 🇯🇵 日本
+        - 🇨🇳 台湾
+        - 🇰🇷 韩国
+        - 🇸🇬 新加坡
         - Proxy
+      urls: *SubURL
+      filter: *FilterAll
       block_quic: true
+      update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png"
 
-  # ── 自动测速与地区组（flatten 复用 机场订阅，已剔除信息节点且不重复拉取订阅）──
+  # ── 自动测速与地区组（Auto 300s/50ms；地区组 1800s/150ms 大容差防频繁跳 IP，flatten 复用 机场订阅）──
   - auto_test:
       name: Auto
       policies:
@@ -252,10 +262,22 @@ policy_groups:
       flatten: true
       filter: '(?i)(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z]))'
       block_quic: true
-      interval: 300
-      tolerance: 50
+      interval: 1800
+      tolerance: 150
       timeout: 5
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"
+
+  - auto_test:
+      name: 🇺🇸 美国
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 1800
+      tolerance: 150
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"
 
   - auto_test:
       name: 🇯🇵 日本
@@ -264,10 +286,22 @@ policy_groups:
       flatten: true
       filter: '(?i)(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z]))'
       block_quic: true
-      interval: 300
-      tolerance: 50
+      interval: 1800
+      tolerance: 150
       timeout: 5
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"
+
+  - auto_test:
+      name: 🇨🇳 台湾
+      policies:
+        - 机场订阅
+      flatten: true
+      filter: '(?i)(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z]))'
+      block_quic: true
+      interval: 1800
+      tolerance: 150
+      timeout: 5
+      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png"
 
   - auto_test:
       name: 🇰🇷 韩国
@@ -276,8 +310,8 @@ policy_groups:
       flatten: true
       filter: '(?i)(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z]))'
       block_quic: true
-      interval: 300
-      tolerance: 50
+      interval: 1800
+      tolerance: 150
       timeout: 5
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"
 
@@ -288,34 +322,10 @@ policy_groups:
       flatten: true
       filter: '(?i)(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z]))'
       block_quic: true
-      interval: 300
-      tolerance: 50
+      interval: 1800
+      tolerance: 150
       timeout: 5
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
-
-  - auto_test:
-      name: 🇺🇸 美国
-      policies:
-        - 机场订阅
-      flatten: true
-      filter: '(?i)(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z]))'
-      block_quic: true
-      interval: 300
-      tolerance: 50
-      timeout: 5
-      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"
-
-  - auto_test:
-      name: 🇹🇼 台湾
-      policies:
-        - 机场订阅
-      flatten: true
-      filter: '(?i)(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z]))'
-      block_quic: true
-      interval: 300
-      tolerance: 50
-      timeout: 5
-      icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"
 
   # ── CN ──
   - select:

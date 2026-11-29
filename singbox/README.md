@@ -20,7 +20,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/singbox/config.js
 
 ## 概览
 
-`singbox/config.json` 与 Mihomo 主配置保持一致：包含 `Proxy` / `Auto` / `CN`、6 个地区自动测速组（`🇭🇰 香港` / `🇯🇵 日本` / `🇰🇷 韩国` / `🇸🇬 新加坡` / `🇺🇸 美国` / `🇹🇼 台湾`）与 4 个场景应用组（`🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`），并保留广告拦截、国内直连、海外分流、TUN 和 DNS 分流逻辑。
+`singbox/config.json` 与 Mihomo 主配置保持一致：包含 `Proxy` / `Auto` / `CN`、6 个地区自动测速组（`🇭🇰 香港` / `🇺🇸 美国` / `🇯🇵 日本` / `🇨🇳 台湾` / `🇰🇷 韩国` / `🇸🇬 新加坡`）与 4 个场景应用组（`🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`），并保留广告拦截、国内直连、海外分流、TUN 和 DNS 分流逻辑。
 
 ## 核心要求
 
