@@ -181,7 +181,7 @@ def check_mihomo(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
-        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+        for app in APP_GROUPS:
             if not groups[app].get("include-all"):
                 fail(f"{rel}: 策略组 {app} 缺少 include-all: true（无法直接锁单节点）")
         for rname, samples in REGION_SAMPLES.items():
@@ -238,7 +238,7 @@ def check_singbox(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in outbounds:
                 fail(f"{rel}: 缺少出站组 {grp}")
-        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+        for app in APP_GROUPS:
             if outbounds[app].get("providers") != ["airport"]:
                 fail(f"{rel}: 出站组 {app} 缺少 providers: [airport]（无法直接锁单节点）")
         for rname, samples in REGION_SAMPLES.items():
@@ -305,7 +305,7 @@ def check_egern(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
-        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+        for app in APP_GROUPS:
             if not groups[app][1].get("urls"):
                 fail(f"{rel}: 策略组 {app} 缺少 urls 复用（无法直接锁单节点）")
         for rname, samples in REGION_SAMPLES.items():
@@ -383,7 +383,7 @@ def check_surge(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
-        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+        for app in APP_GROUPS:
             rhs = groups[app][1]
             if "include-other-group=机场订阅" not in rhs or "Tailscale" not in rhs:
                 fail(f"{rel}: 策略组 {app} 缺少单节点引入或 Tailscale 排除")
@@ -475,7 +475,7 @@ def check_loon(rel: str, is_lite: bool) -> tuple[set[str], str]:
         for grp in [*REGION_SAMPLES.keys(), *APP_GROUPS]:
             if grp not in groups:
                 fail(f"{rel}: 缺少策略组 {grp}")
-        for app in ("🤖 AI", "🎬 流媒体", "💰 金融风控"):
+        for app in APP_GROUPS:
             if "AllNodes" not in groups[app][1]:
                 fail(f"{rel}: 策略组 {app} 缺少 AllNodes（无法直接锁单节点）")
         for rname, fkey in region_to_filter.items():

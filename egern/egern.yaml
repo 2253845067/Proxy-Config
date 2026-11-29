@@ -179,7 +179,7 @@ policy_groups:
       update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
 
-  # ── 场景应用组（AI / 流媒体 / 金融风控复用 *SubURL 收纳全部节点，可直接锁单个稳节点防跳 IP）──
+  # ── 场景应用组（四个场景组均复用 *SubURL 收纳全部节点，可直接锁单个稳节点/低倍率节点）──
   - select:
       name: 🤖 AI
       policies:
@@ -223,7 +223,10 @@ policy_groups:
         - 🇨🇳 台湾
         - 🇰🇷 韩国
         - 🇸🇬 新加坡
+      urls: *SubURL
+      filter: *FilterAll
       block_quic: true
+      update_interval: 86400
       icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png"
 
   - select:

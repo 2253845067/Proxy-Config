@@ -162,6 +162,7 @@
       "type": "selector",
       "tag": "🎮 游戏下载",
       "outbounds": ["Proxy", "direct", "🇭🇰 香港", "🇺🇸 美国", "🇯🇵 日本", "🇨🇳 台湾", "🇰🇷 韩国", "🇸🇬 新加坡"],
+      "providers": ["airport"],
       "default": "Proxy"
     },
     {

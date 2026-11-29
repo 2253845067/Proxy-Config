@@ -67,10 +67,10 @@ SGNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|�
 # ── 通用主策略 ──
 Proxy = select,Auto,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes,DIRECT,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png
 
-# ── 场景应用组（外出/非透明代理网络时生效；AI / 流媒体 / 金融风控附带 AllNodes，可直接锁单个稳节点防跳 IP）──
+# ── 场景应用组（外出/非透明代理网络时生效；四个场景组均附带 AllNodes，可直接锁单个稳节点/低倍率节点）──
 🤖 AI = select,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,Proxy,AllNodes,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png
 🎬 流媒体 = select,Proxy,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,DIRECT,AllNodes,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
-🎮 游戏下载 = select,Proxy,DIRECT,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png
+🎮 游戏下载 = select,Proxy,DIRECT,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png
 💰 金融风控 = select,🇺🇸 美国,🇭🇰 香港,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,Proxy,AllNodes,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cryptocurrency.png
 
 # ── 自动测速与地区组（Auto 300s/50ms；地区组 1800s/150ms 大容差防频繁跳 IP）──
