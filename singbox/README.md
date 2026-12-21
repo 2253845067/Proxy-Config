@@ -26,7 +26,9 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/singbox/config.js
 
 本配置使用 sing-box_reF1nd 分支的 Provider 功能，**必须用 reF1nd 核心运行**；文件里的 `$schema` 也指向 `reF1nd/sing-box` 的 `reF1nd-testing-next` 分支文档。
 
-官方 sing-box 核心会因 6 处 fork 专属字段直接启动失败：`providers`、`dns.servers[].type: group`（两处）、outbound 的 `providers`、`route.rules[].match_only`、`experimental.urltest_unified_delay`。
+官方 sing-box 核心会因 6 处 fork 专属字段直接启动失败：`providers`、`dns.servers[].type: group`（两处）、outbound 的 `providers`、`route.rules[].route_only`、`experimental.urltest_unified_delay`。
+
+> 注：`route_only` 是原 `match_only` 的新名字。reF1nd 在 2026-12-19 的 “Support route-only domain resolution” 提交里把字段改名为 `route_only`，并在 2026-12-17 的 “Reject unknown fields in route and DNS rule actions” 提交后开始对未知字段报错（上游单测 `strict_json_rejects_removed_match_only_option` 明确覆盖这一点）。若用旧版 reF1nd 核心，需把这两处改回 `match_only`。
 
 导入前可用对应的 reF1nd 核心检查配置：
 
@@ -42,7 +44,7 @@ sing-box check -c singbox/config.json
 
 ## DNS
 
-配置使用 reF1nd 的并发 DNS 组、Provider HTTP 客户端和 `resolve.match_only`：先匹配域名规则，解析后再匹配 IP 规则，同时保留原始域名用于实际连接。
+配置使用 reF1nd 的并发 DNS 组、Provider HTTP 客户端和 `resolve.route_only`：先匹配域名规则，解析后再匹配 IP 规则，同时保留原始域名用于实际连接。
 
 `route.default_domain_resolver: cn` 用于解析出站 / 订阅服务器自身域名（避免节点域名解析形成循环）；客户端查询中命中 `dns.rules` 的国内/直连规则集走国内 DoH（`cn`），其余未命中域名则由 `dns.final: remote` 交给海外 DoH（8.8.8.8 / 1.1.1.1，经 `Proxy`）。
 

@@ -130,5 +130,5 @@ Loon / Egern / Surge 没有本地官方校验器，`scripts/check.py` 会核对�
 相关参考：
 
 - [sing-box_reF1nd 核心仓库](https://github.com/reF1nd/sing-box)
-- [resolve.match_only 特性说明与配置示例](https://gist.github.com/CHIZI-0618/35f59df7b17bf66ea988d775aaf76152)
+- [resolve.route_only 特性说明与配置示例](https://gist.github.com/CHIZI-0618/35f59df7b17bf66ea988d775aaf76152)
 - [Repcz/Tool 规则集仓库](https://github.com/Repcz/Tool)
