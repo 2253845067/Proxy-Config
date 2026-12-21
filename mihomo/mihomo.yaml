@@ -130,6 +130,7 @@ dns:
     "+.weather.apple.com": [https://223.5.5.5/dns-query, https://doh.pub/dns-query]
     "+.weather-analytics-events.apple.com": [https://223.5.5.5/dns-query, https://doh.pub/dns-query]
     "rule-set:ChinaDomain": [https://223.5.5.5/dns-query, https://doh.pub/dns-query]    # 中国域名
+    "+.ipify.org": [https://1.1.1.1/dns-query#Proxy, https://8.8.8.8/dns-query#Proxy]    # 上游 ChinaDomain 含 ipify.org，这里改回境外 DoH，与上面的 Proxy 规则保持一致
 
   # ── Fake-IP ──
   enhanced-mode: fake-ip                     # 开启 Fake-IP 增强模式 秒回假 IP，极大提升网络响应速度
@@ -282,6 +283,10 @@ rules:
   - RULE-SET,AppleCN,CN                                              # Apple 中国区服务
   - RULE-SET,OneDrive,CN                                             # OneDrive
   - RULE-SET,DownloadCDN_CN,CN                                       # 国内下载 CDN
+  # 上游 ChinaDomain 里收了 DOMAIN-SUFFIX,ipify.org，会让 api.ipify.org 命中
+  # RULE-SET,ChinaDomain,CN → CN 组默认 DIRECT，而该站直连会被拒（实测 connection refused，
+  # OpenClash 日志里上百条报错全来自这一条）。必须放在 ChinaDomain 之前纠正。
+  - DOMAIN-SUFFIX,ipify.org,Proxy                                    # IP 检测：直连不通，走代理
   - RULE-SET,ChinaDomain,CN                                          # 中国域名
 
   # ══════════════════════════════════════════

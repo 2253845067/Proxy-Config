@@ -98,6 +98,9 @@ dns:
     - domain_suffix:
         match: weather-analytics-events.apple.com
         value: domestic
+    - domain_suffix:                      # 上游 ChinaDomain 含 ipify.org，改回境外 DoH
+        match: ipify.org
+        value: overseas
     - proxy_rule_set:
         match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/ChinaDomain.yaml"
         value: domestic
@@ -205,6 +208,11 @@ rules:
       update_interval: 86400
 
   # ── CN ──
+  # 上游 ChinaDomain 里收了 ipify.org（会命中 CN → DIRECT），而 api.ipify.org 直连会被拒，
+  # 这里前置改判到海外策略（与 mihomo 的 DOMAIN-SUFFIX,ipify.org,Proxy 对齐）。
+  - domain_suffix:
+      match: ipify.org
+      policy: 场景
   - rule_set:
       name: WeChat
       match: "https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Egern/Rules/WeChat.yaml"

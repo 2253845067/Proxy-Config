@@ -81,6 +81,8 @@ Sub-Store 拉取模板这一步例外：优先用 GitHub 原始地址，`gh-prox
 >
 > 规则集**同源**，但本地补充规则**不完全相同**，看分流结果时不要只看规则集：Loon 额外强制两条业务域名直连（`report-online.sh.wxgateway.com`、`diancan.xibeilangsaoma.com`），天气域名方面，`weather.apple.com → CN` 已在 `[Rule]` 里写死，与其他四端一致；只有 `weather-analytics-events.apple.com` **有意不写** CN——它交给 WeatherKit 插件做 REJECT-DROP，本地补 `DOMAIN-SUFFIX,CN` 会盖掉插件处理，不要补。Surge 的天气域名补丁与 mihomo / Egern / sing-box 对齐。
 >
+> **IP 检测站纠正**：上游 `ChinaDomain` 把 `ipify.org`（以及 `whatismyip.com`、`ipip.net`）判成了国内，导致 `api.ipify.org` 命中 `ChinaDomain → CN → DIRECT` 后连接被拒（OpenClash 日志里上百条 `dial CN (match RuleSet/ChinaDomain) --> api.ipify.org:443 ... connection refused`）。五端均在 `ChinaDomain` **之前**加了一条 `DOMAIN-SUFFIX,ipify.org` 改判到海外策略（mihomo `Proxy`、Surge / Loon `场景分流`、Egern `场景`、sing-box `Proxy`），mihomo / Egern / sing-box 的 DNS 分流也同步把它改回境外 DoH。上游哪天修正了这条误判，这几行删掉即可。
+>
 > **国内判定**：五端统一采用「**域名规则前置、CN IP 规则后置**」顺序，避免海外域名在命中代理域名规则前被提前触发 DNS 解析或误走国内。mihomo / Egern / Surge 为四层——`ChinaDomain`（1.3 万条域名）→ 全部海外域名规则之后再以 `ChinaASN`（5076 条运营商 ASN）→ `ChinaIP`（CIDR 列表）→ `GEOIP,CN` 兜底（前置的 `Lan` 均带 `no-resolve` / `no_resolve: true`，只有域名表全未命中的流量才在末尾解析一次做 IP 兜底）；Surge 的 `IP-ASN` 用客户端自带的 GeoLite2 ASN 库（随 App 更新，配置里无法更换）。Loon 为三层（`ChinaDomain` → `[Remote Rule]` 末尾的 `ChinaASN` → `ChinaIP`），故意不在本地 `[Rule]` 写 `GEOIP,CN`，以免本地规则优先级高于 `[Remote Rule]` 导致纯 IP 流量绕过远程广告拦截。sing-box 为三层（`ChinaDomain` → `resolve` → `ChinaIP` → 末条 `final: Proxy`），没有 ASN 和 GEOIP 兜底。
 >
 > **规则格式**：mihomo 用文本 `classical` 列表（`behavior: classical` + `format: text`），不依赖 mrs 格式，旧内核也能跑；Loon / Surge 是文本 list；Egern 是 yaml 规则集；sing-box 是编译后的 `.srs` 二进制。

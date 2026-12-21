@@ -101,6 +101,11 @@
         "server": "cn"
       },
       {
+        "domain_suffix": ["ipify.org"],
+        "action": "route",
+        "server": "remote"
+      },
+      {
         "rule_set": [
           "Lan",
           "Direct",
@@ -614,6 +619,11 @@
         "domain_suffix": ["weather.apple.com", "weather-analytics-events.apple.com"],
         "action": "route",
         "outbound": "CN"
+      },
+      {
+        "domain_suffix": ["ipify.org"],
+        "action": "route",
+        "outbound": "Proxy"
       },
       {
         "rule_set": ["WeChat", "Bilibili", "AppleCN", "OneDrive", "DownloadCDN_CN", "ChinaDomain"],

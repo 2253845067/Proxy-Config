@@ -72,6 +72,10 @@ CN = select,DIRECT,Proxy,REJECT,img-url = https://gh-proxy.com/https://raw.githu
 # ── 强制走 CN ──
 DOMAIN-SUFFIX,report-online.sh.wxgateway.com,CN
 DOMAIN-SUFFIX,diancan.xibeilangsaoma.com,CN
+# IP 检测站：上游 ChinaDomain.list 收了 DOMAIN-SUFFIX,ipify.org，会命中 CN → DIRECT，
+# 而 api.ipify.org 直连会被拒（connection refused）。本地 [Rule] 优先于 [Remote Rule]，
+# 写在这里就能在 ChinaDomain 之前纠正，与其他四端一致。
+DOMAIN-SUFFIX,ipify.org,场景分流
 # Apple 天气：AppleCN 规则集只列了 weather-data / weather-map / weatherkit，没有 apple.com 通配，
 # 不补这条 weather.apple.com 会落到 FINAL 走代理；weather-analytics-events 交给 WeatherKit 插件 DROP，
 # 这里不要写 CN，否则本地规则会盖掉插件的 REJECT-DROP。
