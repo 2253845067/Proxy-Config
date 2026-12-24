@@ -92,15 +92,15 @@ Tailscale 策略行与 `[Tailscale tailscale]` 段仍来自远程核心；登录
 
 局域网流量由 `skip-proxy` 与 `[Rule]` 的私网规则兜住，`skip-proxy` 已连带写上 IPv6 的 `fc00::/7` / `fe80::/10`——现在 `ipv6 = false` 用不上，将来开 IPv6 时不用再改这一行。
 
-为满足 APNs 接管要求，iOS 配置开启了 `include-all-networks`；`include-local-networks` 仍保持默认关闭，因此不会额外把发往局域网的请求纳入 Surge VIF。
+`include-all-networks` 与 `include-apns` 默认关闭（原因见下文 APNs 段）；`include-local-networks` 同样保持默认关闭，因此不会额外把发往局域网的请求纳入 Surge VIF。
 
 ## APNs 推送
 
-iOS 配置启用了 `include-all-networks = true` 与 `include-apns = true`，否则 Surge VIF 不会接管 APNs。
+iOS 配置默认 `include-all-networks = false` 与 `include-apns = false`，Surge VIF 不接管 APNs，推送直连 Apple。
 
-APNs 域名规则走 `场景分流`，优先于 `AppleCN`；已知 IPv4 / IPv6 网段放在 IP 兜底区，避免过早触发 DNS。
+原因是真机验证（2026-12-24，iOS 27 / watchOS 27）：`include-all-networks = true` 会掐断 Apple Watch 蓝牙借网，手表天气等系统服务在蜂窝下刷不出数据；官方亦提示它可能影响 AirDrop、Xcode 调试和 USB Dashboard。Mac 会忽略这两个 iOS 选项。
 
-`include-all-networks` 会扩大隧道接管范围，官方提示可能影响 AirDrop、Xcode 调试和 USB Dashboard；Mac 会忽略这两个 iOS 选项。若不需要代理 APNs，可关闭 `include-apns` 并移除对应规则；若保留 `include-apns`，`include-all-networks` 也必须保持开启。
+代价是 APNs 不走代理，TG 等 App 的推送在直连 APNs 劣化的网络下可能延迟。若更看重推送，把两项改回 `true`（APNs 接管要求两者同开），并接受手表借网受限。APNs 域名规则走 `场景分流`、优先于 `AppleCN`，默认关闭接管时在 iOS 上基本休眠，Mac 上照常生效，故保留不删；已知 IPv4 / IPv6 网段放在 IP 兜底区，避免过早触发 DNS。
 
 ## 测速与通知
 
