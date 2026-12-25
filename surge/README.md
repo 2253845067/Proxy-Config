@@ -88,9 +88,9 @@ Tailscale 策略行与 `[Tailscale tailscale]` 段仍来自远程核心；登录
 
 ## 其他关键项
 
-`udp-policy-not-supported-behaviour = reject`（节点不支持 UDP 时直接拒绝，而不是回落到直连）、`allow-wifi-access = false`（不向局域网共享代理）、`ipv6 = false` + `ipv6-vif = disabled`（关闭 IPv6 时同步停用 IPv6 虚拟接口，避免多余开销）。
+`udp-policy-not-supported-behaviour = reject`（节点不支持 UDP 时直接拒绝，而不是回落到直连）、`allow-wifi-access = false`（不向局域网共享代理）、`ipv6 = true` + `ipv6-vif = auto`（开启 IPv6 并按当前网络环境自动启用 IPv6 虚拟接口；真机验证 2026-12-25：5G 蜂窝下关闭 `ipv6` 或设 `ipv6-vif = disabled` 会导致 Antigravity iOS 原生 App 的跨网 WebRTC 建连一直卡在 `Connecting...`，仅双开后正常）。
 
-局域网流量由 `skip-proxy` 与 `[Rule]` 的私网规则兜住，`skip-proxy` 已连带写上 IPv6 的 `fc00::/7` / `fe80::/10`——现在 `ipv6 = false` 用不上，将来开 IPv6 时不用再改这一行。
+局域网流量由 `skip-proxy` 与 `[Rule]` 的私网规则兜住，`skip-proxy` 已包含 IPv6 的 `fc00::/7` / `fe80::/10`，防止开启 IPv6 后局域网 IPv6 设备（NAS、打印机、路由器管理页）被拽进隧道。
 
 `include-all-networks` 与 `include-apns` 默认关闭（原因见下文 APNs 段）；`include-local-networks` 同样保持默认关闭，因此不会额外把发往局域网的请求纳入 Surge VIF。
 
