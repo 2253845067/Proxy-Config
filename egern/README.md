@@ -2,7 +2,7 @@
 
 [← 返回总览](../README.md) · 主配置：`egern.yaml` · 精简版：`egern-lite.yaml`
 
-完整配置，可一键导入。主配置包含 6 个常用地区组与 4 个场景应用组，并通过隐藏的 `场景-*` 条件组保证连上 `YUQI` 路由器时全部直连（交给路由器上的 Mihomo 分流，避免双重代理）；如需精简版，将导入 URL 末尾替换为 `egern-lite.yaml` 即可。本文件覆盖导入步骤，以及 DNS、策略组顺序、场景（SSID）分流、局域网排除、模块与 MITM 这些 Egern 特有的细节。
+完整配置，可一键导入。主配置包含 6 个常用地区组与 4 个场景应用组，并通过隐藏的 `场景-*` 条件组保证连上 `YUQI` / `Softbank Air6 CPE_5G` 路由器时全部直连（交给路由器分流，避免双重代理）；如需精简版，将导入 URL 末尾替换为 `egern-lite.yaml` 即可。本文件覆盖导入步骤，以及 DNS、策略组顺序、场景（SSID）分流、局域网排除、模块与 MITM 这些 Egern 特有的细节。
 
 ## 使用方法
 
@@ -15,7 +15,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/2253845067/Proxy-Config/m
 
 3. 导入完成后，切换并使用 `egern` 配置。
 4. 打开 [策略组] -> `机场订阅`，把 `urls` 里的占位串 `这里填入你的机场订阅 URL` 换成你的机场订阅 URL 并保存（该组已从旧的 `external` 写法迁移为官方推荐的 `select + urls`，两者等价）。**只需要改这一处**：`Proxy` 组用的是同一个 YAML 锚点 `*SubURL`，会自动跟着变。
-5. 打开 [策略组] -> `场景`。`YUQI` 已作为默认透明代理路由器 SSID，`WiFi2` 保留为第二个路由器的模板，需要时可手动改名；不用场景分流时，可把 `rules` 末尾 `default` 的 `policy` 改回 `Proxy`。
+5. 打开 [策略组] -> `场景`。`YUQI` 与 `Softbank Air6 CPE_5G` 已作为默认透明代理路由器 SSID，`WiFi2` 保留为备用路由器的模板，需要时可手动改名；不用场景分流时，可把 `rules` 末尾 `default` 的 `policy` 改回 `Proxy`。
 6. 回到策略组页面更新外部资源，确认 `Proxy` / `Auto` 里能看到节点。
 7. 回到仪表界面打开 Egern 开关即可。
 
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/egern/egern.yaml
 
 `bootstrap`（223.5.5.5 / 119.29.29.29）只用于解析 DoH 主机名，同样必须是国内可达的地址。
 
-`forward` 顶部已通过 `ssid: YUQI → 192.168.77.1` 把连上透明代理路由器时的 DNS 交给路由器处理（与 Surge `[SSID Setting]` / Loon `[Host]` 对齐）；其他网络下，Lan、Direct、WeChat、Bilibili、AppleCN、OneDrive、DownloadCDN_CN 和 ChinaDomain 使用国内 DNS，其余域名经 Proxy 使用海外 DNS。
+`forward` 顶部已通过 `ssid: YUQI → 192.168.77.1` 与 `ssid: Softbank Air6 CPE_5G → 192.168.11.1` 把连上透明代理路由器时的 DNS 交给各自路由器处理（与 Surge `[SSID Setting]` / Loon `[Host]` 对齐）；其他网络下，Lan、Direct、WeChat、Bilibili、AppleCN、OneDrive、DownloadCDN_CN 和 ChinaDomain 使用国内 DNS，其余域名经 Proxy 使用海外 DNS。
 
 ## 运行模式与端口
 
@@ -47,7 +47,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/egern/egern.yaml
 
 ## 场景分流（SSID 直连）与策略组
 
-`场景` 以及 4 个隐藏的 `场景-*`（`场景-AI` / `场景-流媒体` / `场景-游戏下载` / `场景-金融风控`）共用 YAML 锚点 `*SceneDirectRules`：连上 `YUQI` 或模板 SSID `WiFi2` 时全部走 `DIRECT`（交给 `YUQI` 路由器上的 Mihomo 分流，避免双重代理），其他网络分别走 `Proxy` / `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`。增删透明代理 Wi-Fi 只需改 `场景` 组里的 `rules` 一处，四个隐藏组自动联动。
+`场景` 以及 4 个隐藏的 `场景-*`（`场景-AI` / `场景-流媒体` / `场景-游戏下载` / `场景-金融风控`）共用 YAML 锚点 `*SceneDirectRules`：连上 `YUQI`、`Softbank Air6 CPE_5G` 或模板 SSID `WiFi2` 时全部走 `DIRECT`（交给对应透明代理路由器分流，避免双重代理），其他网络分别走 `Proxy` / `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`。增删透明代理 Wi-Fi 只需改 `场景` 组里的 `rules` 一处，四个隐藏组自动联动。
 
 6 个地区测速组（`🇭🇰 香港` / `🇺🇸 美国` / `🇯🇵 日本` / `🇨🇳 台湾` / `🇰🇷 韩国` / `🇸🇬 新加坡`）均通过 `flatten: true` 复用 `机场订阅`，不重复拉取订阅链接。`close_connections_on_policy_change: true` 会在策略切换时断开旧连接，使切换及时生效。
 

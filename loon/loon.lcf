@@ -1,4 +1,4 @@
-# Loon 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / WiFi2 时均由 场景-* 组走 DIRECT）。
+# Loon 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* 组走 DIRECT）。
 # 如需精简版请用同目录的 loon-lite.lcf；导入与使用说明见 README。
 
 [General]
@@ -85,14 +85,14 @@ Auto = url-test,AllNodes,interval = 300,tolerance = 50,img-url = https://gh-prox
 # ── CN ──
 CN = select,DIRECT,Proxy,REJECT,img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png
 
-# ── WiFi 分流（透明代理路由器环境自动直连，交给 YUQI 路由器上的 Mihomo 分流，避免双重代理）──
+# ── WiFi 分流（透明代理路由器环境自动直连，交给路由器分流，避免双重代理）──
 # 有多个透明代理路由器 WiFi 时，在以下 5 行同步追加 "SSID"=DIRECT；普通 WiFi 无需列出（自动走 default）
 # 注：Loon 不支持策略组 hidden 属性，4 个 场景-* 组统一放在列表末尾保持首页清爽
-场景分流 = ssid, default=Proxy, cellular=Proxy, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
-场景-AI = ssid, default=🤖 AI, cellular=🤖 AI, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
-场景-流媒体 = ssid, default=🎬 流媒体, cellular=🎬 流媒体, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
-场景-游戏下载 = ssid, default=🎮 游戏下载, cellular=🎮 游戏下载, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
-场景-金融风控 = ssid, default=💰 金融风控, cellular=💰 金融风控, "YUQI"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景分流 = ssid, default=Proxy, cellular=Proxy, "YUQI"=DIRECT, "Softbank Air6 CPE_5G"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-AI = ssid, default=🤖 AI, cellular=🤖 AI, "YUQI"=DIRECT, "Softbank Air6 CPE_5G"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-流媒体 = ssid, default=🎬 流媒体, cellular=🎬 流媒体, "YUQI"=DIRECT, "Softbank Air6 CPE_5G"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-游戏下载 = ssid, default=🎮 游戏下载, cellular=🎮 游戏下载, "YUQI"=DIRECT, "Softbank Air6 CPE_5G"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+场景-金融风控 = ssid, default=💰 金融风控, cellular=💰 金融风控, "YUQI"=DIRECT, "Softbank Air6 CPE_5G"=DIRECT, "WiFi2"=DIRECT, img-url = https://gh-proxy.com/https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
 
 [Rule]
 # ── 强制走 CN ──
@@ -154,7 +154,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/O
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_CN.list, policy=CN, tag=DownloadCDN_CN, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaDomain.list, policy=CN, tag=ChinaDomain, enabled=true
 
-# ── 场景应用与海外代理（连上 YUQI / WiFi2 时均由 场景-* / 场景分流 走 DIRECT）──
+# ── 场景应用与海外代理（连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* / 场景分流 走 DIRECT）──
 # ── AI ──
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=场景-AI, tag=AI, enabled=true
 https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=场景-AI, tag=OpenAI, enabled=true
@@ -203,6 +203,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/C
 # 每个透明代理路由器 WiFi 一行，IP 填各自路由器管理 IP
 # 官方写法是 ssid:名称 = server:IP，冒号后不留空格，否则 SSID 名可能带前导空格导致匹配不到
 ssid:YUQI = server:192.168.77.1
+ssid:Softbank Air6 CPE_5G = server:192.168.11.1
 ssid:WiFi2 = server:10.0.0.2
 
 [Rewrite]

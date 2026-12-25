@@ -10,7 +10,7 @@ Proxy-Config 五端配置一致性与语法自检脚本（零第三方依赖）�
   2. JSON / YAML 语法解析（sing-box / Mihomo / Egern，含主配置与 -lite 精简版）
   3. 五端规则集清单与数量一致性（46 / 46 / 46 / 46 / 45）及 CN IP 兜底后置顺序
   4. 策略组 / 出站引用闭环检查（含 Surge local.conf 的 机场订阅 与 Tailscale 排除校验）
-  5. 三个移动端（Surge / Loon / Egern）海外规则 100% 覆盖 YUQI=DIRECT 检查
+  5. 三个移动端（Surge / Loon / Egern）海外规则 100% 覆盖透明代理路由器 Wi-Fi（YUQI / Softbank Air6 CPE_5G）DIRECT 与 DNS 检查
   6. 节点排除词表一致性 + 6 个地区正则正/反例与 RE2 兼容性检查
   7. 若本机装有 mihomo / sing-box 二进制，自动追加内核级语法校验
 """
@@ -51,6 +51,10 @@ REGION_NEGATIVES = [
     "乌克兰 UA 01",
 ]
 APP_GROUPS = ["🤖 AI", "🎬 流媒体", "🎮 游戏下载", "💰 金融风控"]
+DIRECT_WIFIS: list[tuple[str, str]] = [
+    ("YUQI", "192.168.77.1"),
+    ("Softbank Air6 CPE_5G", "192.168.11.1"),
+]
 
 
 def fail(msg: str) -> None:
@@ -269,8 +273,14 @@ def check_egern(rel: str, is_lite: bool) -> tuple[set[str], str]:
     builtins = {"DIRECT", "REJECT", "REJECT-DROP"}
 
     fwd = eg["dns"]["forward"]
-    if not (fwd and "ssid" in fwd[0] and fwd[0]["ssid"].get("match") == "YUQI"):
-        fail(f"{rel}: dns.forward 首条应为 YUQI 路由器的 ssid DNS 转发")
+    fwd_ssids = {
+        entry["ssid"].get("match"): entry["ssid"].get("value")
+        for entry in fwd[: len(DIRECT_WIFIS)]
+        if isinstance(entry, dict) and "ssid" in entry
+    }
+    for ssid, ip in DIRECT_WIFIS:
+        if fwd_ssids.get(ssid) != ip:
+            fail(f"{rel}: dns.forward 顶部缺少 {ssid} -> {ip} 的 ssid DNS 转发")
 
     for name, (gtype, body) in groups.items():
         for sub in body.get("policies", []):
@@ -279,9 +289,10 @@ def check_egern(rel: str, is_lite: bool) -> tuple[set[str], str]:
         if gtype == "conditional":
             if body["default_policy"] not in groups and body["default_policy"] not in builtins:
                 fail(f"{rel}: conditional 组 {name} default_policy 不存在: {body['default_policy']}")
-            yuqi = [r["ssid"]["policy"] for r in body["rules"] if "ssid" in r and r["ssid"]["match"] == "YUQI"]
-            if yuqi != ["DIRECT"]:
-                fail(f"{rel}: conditional 组 {name} 未将 YUQI 指向 DIRECT")
+            for ssid, _ in DIRECT_WIFIS:
+                matched = [r["ssid"]["policy"] for r in body["rules"] if "ssid" in r and r["ssid"]["match"] == ssid]
+                if matched != ["DIRECT"]:
+                    fail(f"{rel}: conditional 组 {name} 未将 {ssid} 指向 DIRECT")
 
     rs_entries = [r["rule_set"] for r in eg["rules"] if "rule_set" in r]
     if len(rs_entries) != 46:
@@ -320,7 +331,7 @@ def check_egern(rel: str, is_lite: bool) -> tuple[set[str], str]:
                     fail(f"{rel}: 地区组 {rname} 正则误命中反例 {s!r}")
 
     info_pat = groups["机场订阅"][1].get("filter", "")
-    ok(f"{rel}: YAML 合法，{len(rs_entries)} 个规则集，{len(groups)} 个策略组，YUQI 全覆盖")
+    ok(f"{rel}: YAML 合法，{len(rs_entries)} 个规则集，{len(groups)} 个策略组，透明代理 Wi-Fi 全覆盖")
     return {normalize_rs_name(r["name"]) for r in rs_entries}, info_pat
 
 
@@ -338,18 +349,40 @@ def check_surge(rel: str, is_lite: bool) -> tuple[set[str], str]:
             name, rhs = [x.strip() for x in line.split("=", 1)]
             groups[name] = (rhs.split(",")[0].strip(), rhs)
 
-    # Check Tailscale proxy & rule ordering
+    # Check [SSID Setting] DNS overrides for all transparent-proxy Wi-Fis
+    ssid_sec = get_ini_section(txt, "SSID Setting")
+    for ssid, ip in DIRECT_WIFIS:
+        expr = f'"SSID:{ssid}"' if " " in ssid else f"SSID:{ssid}"
+        expected_line = f"{expr} dns-server={ip},encrypted-dns-server=off"
+        if not any(l.strip() == expected_line for l in ssid_sec.splitlines()):
+            fail(f"{rel}: [SSID Setting] 缺少 {expected_line}")
+
+    # Check Tailscale proxy, subnet bypass groups & rule ordering
     proxy_sec = get_ini_section(txt, "Proxy")
     if "Tailscale = tailscale" not in proxy_sec:
         fail(f"{rel}: [Proxy] 缺少 Tailscale 策略")
+    for ts_grp, req_tokens in (
+        ("Tailscale-1", ("default=Tailscale", "SSID:QWRT_AX6600=DIRECT", "SSID:QWRT_AX6600_5G=DIRECT", "hidden=true")),
+        ("Tailscale-11", ("default=Tailscale", '"SSID:Softbank Air6 CPE_5G"=DIRECT', "ROUTER:192.168.11.1=DIRECT", "hidden=true")),
+    ):
+        if ts_grp not in groups or groups[ts_grp][0] != "subnet":
+            fail(f"{rel}: 缺少隐藏 subnet 组 {ts_grp}")
+        else:
+            for tok in req_tokens:
+                if tok not in groups[ts_grp][1]:
+                    fail(f"{rel}: {ts_grp} 缺少 {tok}")
     rule_sec = get_ini_section(txt, "Rule")
     active_rules = [l.strip() for l in rule_sec.splitlines() if l.strip() and not l.strip().startswith("#")]
-    ts_idx = next((i for i, l in enumerate(active_rules) if l == "IP-CIDR,192.168.1.0/24,Tailscale,no-resolve"), -1)
     lan_idx = next((i for i, l in enumerate(active_rules) if "/Lan.list," in l), -1)
-    if ts_idx == -1:
-        fail(f"{rel}: [Rule] 缺少 Tailscale 子网路由规则")
-    elif lan_idx != -1 and ts_idx > lan_idx:
-        fail(f"{rel}: Tailscale 子网路由规则必须排在 Lan.list 之前")
+    for ts_rule in (
+        "IP-CIDR,192.168.1.0/24,Tailscale-1,no-resolve",
+        "IP-CIDR,192.168.11.0/24,Tailscale-11,no-resolve",
+    ):
+        ts_idx = next((i for i, l in enumerate(active_rules) if l == ts_rule), -1)
+        if ts_idx == -1:
+            fail(f"{rel}: [Rule] 缺少 Tailscale 子网路由规则 {ts_rule}")
+        elif lan_idx != -1 and ts_idx > lan_idx:
+            fail(f"{rel}: Tailscale 子网路由规则 {ts_rule} 必须排在 Lan.list 之前")
 
     rs_matches = re.findall(
         r"^RULE-SET,https://[^,]+/Surge/Rules/([^,]+)\.list,([^,\n]+)(,[^\n]*)?",
@@ -369,8 +402,13 @@ def check_surge(rel: str, is_lite: bool) -> tuple[set[str], str]:
             fail(f"{rel}: Lan.list 缺少 no-resolve")
         if pol not in {"DIRECT", "REJECT", "CN"}:
             gtype, rhs = groups[pol]
-            if gtype != "subnet" or "SSID:YUQI=DIRECT" not in rhs:
-                fail(f"{rel}: 海外规则 {name} 指向 {pol}，未通过含 SSID:YUQI=DIRECT 的 subnet 组")
+            if gtype != "subnet":
+                fail(f"{rel}: 海外规则 {name} 指向 {pol}，未通过 subnet 组")
+            else:
+                for ssid, _ in DIRECT_WIFIS:
+                    token = f'"SSID:{ssid}"=DIRECT' if " " in ssid else f"SSID:{ssid}=DIRECT"
+                    if token not in rhs:
+                        fail(f"{rel}: 海外规则 {name} 指向 {pol}，缺少 {token}")
 
     if not (rs_order.index("Proxy") < rs_order.index("ChinaASN") < rs_order.index("ChinaIP")):
         fail(f"{rel}: ChinaASN/ChinaIP 未置于 Proxy.list 之后")
@@ -408,7 +446,7 @@ def check_surge(rel: str, is_lite: bool) -> tuple[set[str], str]:
 
     m_info = re.search(r"policy-regex-filter=([^,\n]+)", groups["机场订阅"][1])
     info_pat = m_info.group(1) if m_info else ""
-    ok(f"{rel}: 解析通过，{len(rs_matches)} 个规则集，{len(groups)} 个策略组（含 local.conf），YUQI & Tailscale 校验通过")
+    ok(f"{rel}: 解析通过，{len(rs_matches)} 个规则集，{len(groups)} 个策略组（含 local.conf），透明代理 Wi-Fi & Tailscale 校验通过")
     return set(rs_order), info_pat
 
 
@@ -438,6 +476,12 @@ def check_loon(rel: str, is_lite: bool) -> tuple[set[str], str]:
         name, rhs = [x.strip() for x in line.split("=", 1)]
         groups[name] = (rhs.split(",")[0].strip(), rhs)
 
+    host_sec = get_ini_section(txt, "Host")
+    for ssid, ip in DIRECT_WIFIS:
+        expected_host = f"ssid:{ssid} = server:{ip}"
+        if not any(l.strip() == expected_host for l in host_sec.splitlines()):
+            fail(f"{rel}: [Host] 缺少 {expected_host}")
+
     rule_sec = get_ini_section(txt, "Rule")
     if re.search(r"^\s*GEOIP,CN", rule_sec, re.M):
         fail(f"{rel}: 本地 [Rule] 不应写 GEOIP,CN（会抢在 [Remote Rule] 广告拦截之前命中）")
@@ -457,8 +501,13 @@ def check_loon(rel: str, is_lite: bool) -> tuple[set[str], str]:
             fail(f"{rel}: Remote Rule {name} 指向不存在策略 {pol}")
         if pol not in {"DIRECT", "REJECT", "CN"}:
             gtype, rhs = groups[pol]
-            if gtype != "ssid" or '"YUQI"=DIRECT' not in rhs:
-                fail(f"{rel}: 海外规则 {name} 指向 {pol}，未通过含 \"YUQI\"=DIRECT 的 ssid 组")
+            if gtype != "ssid":
+                fail(f"{rel}: 海外规则 {name} 指向 {pol}，未通过 ssid 组")
+            else:
+                for ssid, _ in DIRECT_WIFIS:
+                    token = f'"{ssid}"=DIRECT'
+                    if token not in rhs:
+                        fail(f"{rel}: 海外规则 {name} 指向 {pol}，缺少 {token}")
 
     if not (rs_order.index("Proxy") < rs_order.index("ChinaASN") < rs_order.index("ChinaIP")):
         fail(f"{rel}: ChinaASN/ChinaIP 未置于 Proxy.list 之后")
@@ -495,7 +544,7 @@ def check_loon(rel: str, is_lite: bool) -> tuple[set[str], str]:
                     fail(f"{rel}: {fkey} 正则误命中反例 {s!r}")
 
     info_pat = filters.get("AllNodes", "")
-    ok(f"{rel}: 解析通过，{len(rr_matches)} 个远程规则集，{len(groups)} 个策略组，YUQI 全覆盖")
+    ok(f"{rel}: 解析通过，{len(rr_matches)} 个远程规则集，{len(groups)} 个策略组，透明代理 Wi-Fi 全覆盖")
     return set(rs_order), info_pat
 
 

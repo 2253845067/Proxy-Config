@@ -2,7 +2,7 @@
 
 [← 返回总览](../README.md) · 主配置：`surge.conf`（入口 `local.conf`） · 精简版：`surge-lite.conf`（入口 `local-lite.conf`）
 
-Surge 配置由本地 `local.conf` 作为入口，按段引用本文件中的远程核心。主配置包含 6 个常用地区组与 4 个场景应用组，并通过隐藏的 `场景-*` `subnet` 组保证连上 `YUQI` 透明代理路由器时所有海外流量统一直连（交给路由器上的 Mihomo 分流，避免双重代理）；如需精简版，可在安装页展开「精简版入口」直接导入 `surge-lite.conf` 并复制 `local-lite.conf`。本文覆盖配置创建、DNS 限制、APNs、测速、广告拦截、规则求值顺序等 Surge 特有细节。
+Surge 配置由本地 `local.conf` 作为入口，按段引用本文件中的远程核心。主配置包含 6 个常用地区组与 4 个场景应用组，并通过隐藏的 `场景-*` `subnet` 组保证连上 `YUQI` / `Softbank Air6 CPE_5G` 透明代理路由器时所有海外流量统一直连（交给路由器分流，避免双重代理）；如需精简版，可在安装页展开「精简版入口」直接导入 `surge-lite.conf` 并复制 `local-lite.conf`。本文覆盖配置创建、DNS 限制、APNs、测速、广告拦截、规则求值顺序等 Surge 特有细节。
 
 **安装页：[打开 Surge 安装页](https://2253845067.github.io/Proxy-Config/surge/install.html)**（配置导入、`local.conf` 复制和模块安装都在这里）。
 
@@ -24,7 +24,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/surge/surge.conf
 3. `local.conf` 通过 `#!include surge.conf` 按段引用刚导入的核心。请让 Surge 配置文件列表中的核心文件名为 `surge.conf`，名称不同时同步修改所有 include 行。`local.conf` 必须作为本地配置创建并粘贴内容，不能通过 URL 导入，否则会变成远程配置。
 4. 将本地配置中 `机场订阅` 的占位串替换为真实订阅 URL，再按需在 `[MITM]` 填入本机证书。此后更新 `surge.conf`，本地订阅和证书仍留在本地配置。
 5. 更新外部资源，确认 `Proxy` / `Auto` 里能看到节点。若你更习惯在 Surge 里单独添加外部资源 / 订阅，也可以不改 `policy-path`，`include-all-proxies=true` 会把这些手动添加的节点一并收进来。组内没有节点时 Surge 可能将组回落成 `DIRECT`（日志里显示 `SUBSTITUTE`），表现为全部直连。
-6. `场景分流` 及 4 个隐藏的 `场景-*` 组（`subnet` 组，分别对应 `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`）均已将 `SSID:YUQI` 设为直连，确保在家连上 `YUQI` 时全部走路由器上的 Mihomo、不会双重代理。若要配置第二个路由器，同步把这 5 行的 `SSID:WiFi2` 改为实际 SSID（或改用 `ROUTER:` / `BSSID:` 防同名热点误判），并在 `[SSID Setting]` 里取消对应模板行的注释、填入路由器 IP。
+6. `场景分流` 及 4 个隐藏的 `场景-*` 组（`subnet` 组，分别对应 `🤖 AI` / `🎬 流媒体` / `🎮 游戏下载` / `💰 金融风控`）均已将 `SSID:YUQI` 与 `"SSID:Softbank Air6 CPE_5G"` 设为直连（含空格的 SSID 须用双引号包裹整个 `SSID:...` 表达式），确保连上这两个透明代理 Wi-Fi 时全部交给路由器处理、不会双重代理。若要继续追加其他路由器，同步把这 5 行的 `SSID:WiFi2` 改为实际 SSID（或改用 `ROUTER:` / `BSSID:` 防同名热点误判），并在 `[SSID Setting]` 里取消对应模板行的注释、填入路由器 IP。
 7. 开启 Surge（iOS 用 VPN / 增强模式，Mac 用增强模式或接管系统代理），并在 [工具] 里更新一次规则集与 GeoIP 数据库。
 
 ## DNS
@@ -33,7 +33,7 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/surge/surge.conf
 
 `encrypted-dns-follow-outbound-mode = false`，因为这三条 DoH 国内可直连，不必再经 `Proxy`，也可避免和节点解析形成循环依赖（代价是 `PROTOCOL,DOH` / `DOQ` 这类规则不会生效，加密 DNS 查询根本不进规则系统）。
 
-连上透明代理路由器时例外：`[SSID Setting]` 里 `SSID:YUQI dns-server=192.168.77.1,encrypted-dns-server=off` 会把该网络的 DNS 交给路由器，路由器的 DNS 分流 / 广告拦截才会生效；全局已配加密 DNS，所以 `encrypted-dns-server=off` 必须显式写，否则切不回传统 DNS。
+连上透明代理路由器时例外：`[SSID Setting]` 里 `SSID:YUQI dns-server=192.168.77.1,encrypted-dns-server=off` 与 `"SSID:Softbank Air6 CPE_5G" dns-server=192.168.11.1,encrypted-dns-server=off` 会把对应网络的 DNS 交给各自路由器，路由器的 DNS 分流 / 广告拦截才会生效；全局已配加密 DNS，所以 `encrypted-dns-server=off` 必须显式写，否则切不回传统 DNS。
 
 **DNS 限制**（相对 mihomo）：Surge 没有 `nameserver-policy`，不能把海外域名的 DoH 经 `Proxy` 出境，因此这里采用和 Loon 相同的思路——全程走国内加密 DNS，而不是 mihomo 那套「国内走 223.5.5.5、海外走 1.1.1.1#Proxy」。
 
@@ -55,11 +55,12 @@ https://raw.githubusercontent.com/2253845067/Proxy-Config/main/surge/surge.conf
 **会自动下发什么**：`auto-add-magic-dns-rule = true` 时，MagicDNS 后缀、每个可见 peer 的 100.x 地址、本机自己的 tailnet 地址都会自动路由到该策略，不用写规则。**子网路由、出口节点不会自动下发**，要自己写：
 
 ```ini
-IP-CIDR,192.168.1.0/24,Tailscale,no-resolve   # 已在 [Rule] 第 2 段写好
-exit-node = auto                              # 可选：tailnet 里恰好一个可用出口节点时
+IP-CIDR,192.168.1.0/24,Tailscale-1,no-resolve    # 已在 [Rule] 第 2 段写好（连上 QWRT_AX6600 / QWRT_AX6600_5G 时本地 DIRECT，其余走 Tailscale）
+IP-CIDR,192.168.11.0/24,Tailscale-11,no-resolve  # 已在 [Rule] 第 2 段写好（连上 Softbank Air6 CPE_5G / 192.168.11.1 时本地 DIRECT，其余走 Tailscale）
+exit-node = auto                                 # 可选：tailnet 里恰好一个可用出口节点时
 ```
 
-子网规则**必须排在 `Lan.list`（内含 `IP-CIDR,192.168.0.0/16`）之前**，否则访问 192.168.1.x 时会被私有网络段判成 DIRECT（见上面的「规则求值顺序」）。
+子网规则**必须排在 `Lan.list`（内含 `IP-CIDR,192.168.0.0/16`）之前**，否则访问 `192.168.1.x` / `192.168.11.x` 时会被私有网络段判成 DIRECT（见下面的「规则求值顺序」）；同时借助两个隐藏 `subnet` 组（`Tailscale-1`、`Tailscale-11`），人就在对应局域网内时自动走本地 `DIRECT`，不经 Tailscale 回环。
 
 **DNS**：`[Host]` 里的 `ts.net = server:100.100.100.100` 只是兜底，让 MagicDNS 名字不会掉进国内 DoH 解析失败；策略自己下发的解析器与 `*.ts.net` 规则优先。子网设备（不在 MagicDNS 里）的局域网名字用 `[Host]` 映射，如 `nas.lan = 192.168.1.10`，解出来的 192.168.1.x 交给上面的 IP 规则。
 
@@ -122,7 +123,7 @@ iOS 配置默认 `include-all-networks = false` 与 `include-apns = false`，Sur
 
 ## 规则求值顺序
 
-`Reject` / `Ads`（`pre-matching`）→ `IP-CIDR,192.168.1.0/24,Tailscale` → 私有网络（`Lan.list` 带 `no-resolve`）→（`PROTOCOL,STUN,REJECT` 默认注释）→ CN 域名段 → Proxy 域名段 → CN IP 兜底（`ChinaASN` / `ChinaIP` / `GEOIP`，**不带** `no-resolve`）→ `FINAL`。
+`Reject` / `Ads`（`pre-matching`）→ `IP-CIDR,192.168.1.0/24,Tailscale-1` & `IP-CIDR,192.168.11.0/24,Tailscale-11` → 私有网络（`Lan.list` 带 `no-resolve`）→（`PROTOCOL,STUN,REJECT` 默认注释）→ CN 域名段 → Proxy 域名段 → CN IP 兜底（`ChinaASN` / `ChinaIP` / `GEOIP`，**不带** `no-resolve`）→ `FINAL`。
 
 - **不要**去掉 `Lan.list` 的 `no-resolve`：它内部有 8 条 `IP-CIDR`，去掉后每个域名请求求值到那里都会先做一次真实 DNS 解析。
 - **也不要**把 CN IP 三层挪到 Proxy 域名段之前：那等于又变回"每个请求都要解析"，而且会把域名表判定该走代理的流量抢成直连。

@@ -14,7 +14,7 @@
 | `mihomo/mihomo.yaml` | 主配置（含 6 个常用地区组 + 4 个场景应用组） | ↑ |
 | `mihomo/mihomo-lite.yaml` | 精简版配置（仅保留 `Proxy` / `Auto` / `CN`） | ↑ |
 | `loon/` | Loon 配置文件（完整配置，可直接一键导入） | [loon/README.md](loon/README.md) |
-| `loon/loon.lcf` | 主配置（含 6 地区组 + 4 场景应用组 + `YUQI` 透明代理全直连） | ↑ |
+| `loon/loon.lcf` | 主配置（含 6 地区组 + 4 场景应用组 + 透明代理 Wi-Fi 全直连） | ↑ |
 | `loon/loon-lite.lcf` | 精简版配置（仅保留 `Proxy` / `Auto` / `CN` / `场景分流`） | ↑ |
 | `surge/` | Surge 配置文件（本地入口按段引用远程核心） | [surge/README.md](surge/README.md) |
 | `surge/surge.conf` | 主配置（含 6 地区组 + 4 场景应用组 + 隐藏 `场景-*` 全直连 + Tailscale） | ↑ |
@@ -91,7 +91,7 @@ Sub-Store 拉取模板这一步例外：优先用 GitHub 原始地址，`gh-prox
 
 | 项目 | Mihomo | Loon | Egern | Surge | sing-box |
 | --- | --- | --- | --- | --- | --- |
-| 策略组 | `Proxy` / `Auto` / `CN` + 6 地区组 + 4 场景应用组 | 同 + `场景分流` & 4 个 `场景-*`（`YUQI` 全直连） | 同 + `场景` & 4 个隐藏 `场景-*`（+ 隐藏 `机场订阅`） | 同 + `场景分流` & 4 个隐藏 `场景-*`（+ `local.conf` `机场订阅`） | `Proxy` / `Auto` / `CN` + 6 地区组 + 4 场景应用组 |
+| 策略组 | `Proxy` / `Auto` / `CN` + 6 地区组 + 4 场景应用组 | 同 + `场景分流` & 4 个 `场景-*`（透明代理 Wi-Fi 全直连） | 同 + `场景` & 4 个隐藏 `场景-*`（+ 隐藏 `机场订阅`） | 同 + `场景分流` & 4 个隐藏 `场景-*`（+ `local.conf` `机场订阅`） | `Proxy` / `Auto` / `CN` + 6 地区组 + 4 场景应用组 |
 | 广告拦截 | `REJECT-DROP` | `REJECT` | `REJECT-DROP` | `REJECT` + `pre-matching`（DNS / SYN 阶段即拒，命中风暴时自动升级 `REJECT-DROP`） | `action: reject` |
 | QUIC 拦截 | 规则 `AND,((NETWORK,udp),(DST-PORT,443))` | 规则 `AND,((PROTOCOL,UDP),(DEST-PORT,443))` | `block_quic: true` 开关（不是规则） | `block-quic = all` 开关（不是规则；拦截所有 UDP/443） | 规则 `{"network":"udp","port":443}` |
 | 国内判定 | 四层（IP 兜底后置） | 三层（远程末尾 `ChinaASN` / `ChinaIP`） | 四层（IP 兜底后置） | 四层（IP 兜底后置；ASN 库随 App 更新） | 三层（无 ASN） |
@@ -125,7 +125,7 @@ mihomo -t -f mihomo/mihomo.yaml
 sing-box check -c singbox/config.json
 ```
 
-Loon / Egern / Surge 没有本地官方校验器，`scripts/check.py` 会核对规则集数量（46 / 46 / 46 / 46 / 45）、节点过滤正则一致性、策略引用闭环、`YUQI` 透明代理直连覆盖与防泄密检查；导入客户端后仍在 [配置] 页确认无红色报错即可。
+Loon / Egern / Surge 没有本地官方校验器，`scripts/check.py` 会核对规则集数量（46 / 46 / 46 / 46 / 45）、节点过滤正则一致性、策略引用闭环、透明代理 Wi-Fi（`YUQI` / `Softbank Air6 CPE_5G`）直连与 DNS 覆盖以及防泄密检查；导入客户端后仍在 [配置] 页确认无红色报错即可。
 
 相关参考：
 

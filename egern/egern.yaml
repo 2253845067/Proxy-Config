@@ -1,4 +1,4 @@
-# Egern 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / WiFi2 时均由隐藏 conditional 组走 DIRECT）。
+# Egern 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由隐藏 conditional 组走 DIRECT）。
 # 如需精简版请用同目录的 egern-lite.yaml；订阅、策略组与模块说明见 README。
 
 ---
@@ -61,7 +61,10 @@ dns:
     - ssid:                                 # 连上透明代理路由器 Wi-Fi 时，将 DNS 交给路由器（与 Surge [SSID Setting] / Loon [Host] 对齐）
         match: "YUQI"
         value: "192.168.77.1"
-    # 第二个透明代理路由器模板，确认 SSID 与路由器 IP 后取消注释
+    - ssid:
+        match: "Softbank Air6 CPE_5G"
+        value: "192.168.11.1"
+    # 备用透明代理路由器模板，确认 SSID 与路由器 IP 后取消注释
     # - ssid:
     #     match: "WiFi2"
     #     value: "10.0.0.2"
@@ -127,12 +130,15 @@ policy_groups:
 
   # ── 场景（透明代理路由器 Wi-Fi 自动直连）──
   # 连上透明代理路由器的 WiFi 时全直连（路由器上的 Mihomo 负责分流），其他网络走各自对应策略组，避免双重代理。
-  # YUQI 是已配置的路由器 SSID，WiFi2 保留为可按需修改的模板；4 个 场景-* 组隐藏不占首页。
+  # YUQI、Softbank Air6 CPE_5G 是已配置的路由器 SSID，WiFi2 保留为可按需修改的模板；4 个 场景-* 组隐藏不占首页。
   - conditional:
       name: 场景
       rules: &SceneDirectRules
         - ssid:
             match: YUQI
+            policy: DIRECT
+        - ssid:
+            match: "Softbank Air6 CPE_5G"
             policy: DIRECT
         - ssid:
             match: WiFi2
@@ -421,7 +427,7 @@ rules:
       policy: CN
       update_interval: 86400
 
-  # ── 场景应用与海外代理（连上 YUQI / WiFi2 时均由 场景-* / 场景 走 DIRECT）──
+  # ── 场景应用与海外代理（连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* / 场景 走 DIRECT）──
   # ── AI ──
   - rule_set:
       name: AI
