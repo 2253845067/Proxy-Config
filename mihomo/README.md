@@ -39,7 +39,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/2253845067/Proxy-Config/m
 
 ## DNS / hosts
 
-`fake-ip` 过滤为 `rule` 模式，只对局域网、NTP 和 `Direct` 规则集明确标记 `real-ip` 的域名下发真实 IP；Apple 中国区和中国域名仍使用 Fake IP。
+`fake-ip` 过滤为 `rule` 模式，只对局域网、NTP、`Direct` 规则集和 `apple.com` 明确标记 `real-ip` 的域名下发真实 IP；中国域名仍使用 Fake IP。`apple.com` 放行真 IP 是因为假 IP 会让手机端 Surge 只看到 IP 连接，WeatherKit 等 MITM/重写无法触发，在家连透明代理路由器时手机与手表天气都会无数据（2026-12-26 真机验证），与 Surge 侧 `always-real-ip = *.apple.com` 对齐。
 
 海外域名走 `#Proxy` 的 Cloudflare/Google DoH，`Direct`、微信、Bilibili、AppleCN、OneDrive、国内下载 CDN 和 ChinaDomain 走国内 DoH（223.5.5.5 / doh.pub），使 DNS 出口与 CN/直连规则一致。内网域名（`rule-set:Lan`）交给 `system` 解析，路由器/NAS 域名才能通。
 

@@ -143,6 +143,7 @@ dns:
     - DOMAIN-SUFFIX,ntp.org,real-ip          # 时间同步：假 IP 会让 NTP 校验失败
     - RULE-SET,Lan,real-ip                   # 局域网 / 私有网络
     - RULE-SET,Direct,real-ip                # 直连杂项：返回假 IP 会导致 Windows/macOS 报断网
+    - DOMAIN-SUFFIX,apple.com,real-ip        # Apple 服务：假 IP 会让手机端 Surge 只看到 IP 连接，WeatherKit 等 MITM/重写无法触发（2026-12-26 真机验证），与 Surge always-real-ip 对齐
     - MATCH,fake-ip                          # 其余全部下发 fake-ip
 
 # =======================================================
